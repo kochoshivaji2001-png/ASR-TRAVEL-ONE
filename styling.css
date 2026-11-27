@@ -96,6 +96,8 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .profile-button { border-left: 1px solid #e8edf3; padding-left: 18px; display: flex; align-items: center; gap: 8px; }
 .profile-avatar { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: #e7efff; color: #2868ed; font-size: 11px; font-weight: 700; }
 .profile-name { color: #344a66; }.profile-chevron { color: #9ca8b7; }.mobile-menu { display: none; }
+.profile-switcher { margin-bottom: 16px; }
+.profile-remove { margin: -7px 0 17px; }
 .page-content { max-width: 1400px; margin: 0 auto; padding: 39px 48px 24px; }
 .page-view { display: none; animation: appear .24s ease both; }.page-view.active { display: block; }
 @keyframes appear { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }

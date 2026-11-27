@@ -6,6 +6,7 @@ const MANDALS = [
 ];
 const ROUTES_KEY = "asr-utid-routes-v1";
 const PROFILE_KEY = "asr-utid-profile-v1";
+const PROFILES_KEY = "asr-utid-profiles-v1";
 const DB_NAME = "asr-utid-offline";
 const DB_VERSION = 1;
 const TICKET_STORE = "tickets";
@@ -63,8 +64,36 @@ const LABELS_TE = {
 let routes = [];
 let tickets = [];
 let activeLanguage = "en";
+let passengerProfiles = [];
+let activeProfileId = null;
 let recognition = null;
 let dbPromise = null;
+
+const NATIVE_NAV_LABELS = {
+  en: ["Overview", "Plan a journey", "My tickets", "Universal Travel ID", "Bus passes", "Voice assistant", "Conductor portal", "Administrator portal", "Help & accessibility"],
+  as: ["অৱলোকন", "যাত্ৰা পৰিকল্পনা", "মোৰ টিকট", "সাৰ্বজনীন ভ্ৰমণ আইডি", "বাচ পাছ", "ভইচ সহায়ক", "কণ্ডাক্টৰ প'ৰ্টেল", "প্ৰশাসক প'ৰ্টেল", "সহায় আৰু প্ৰৱেশযোগ্যতা"],
+  bn: ["সংক্ষিপ্ত", "যাত্রা পরিকল্পনা", "আমার টিকিট", "ইউনিভার্সাল ট্রাভেল আইডি", "বাস পাস", "ভয়েস সহায়ক", "কন্ডাক্টর পোর্টাল", "অ্যাডমিনিস্ট্রেটর পোর্টাল", "সহায়তা এবং অ্যাক্সেস"],
+  brx: ["गोजौथिं", "जौरा थिंखो", "आंनि टिकटफोर", "आवाजारिय ट्राभेल ID", "बस पास", "सोर सहायक", "कन्डक्टार पोर्टाल", "प्रशासक पोर्टाल", "गाहाय आरो उपलब्धता"],
+  doi: ["झलक", "यात्रा प्लान करो", "मेरे टिकट", "यूनिवर्सल ट्रैवल आईडी", "बस पास", "आवाज़ सहायक", "कंडक्टर पोर्टल", "प्रशासक पोर्टल", "मदद ते पहुंच"],
+  gu: ["ઝાંખી", "પ્રવાસ આયોજન", "મારા ટિકિટ", "યુનિવર્સલ ટ્રાવેલ ID", "બસ પાસ", "વૉઇસ સહાયક", "કંડક્ટર પોર્ટલ", "વ્યવસ્થાપક પોર્ટલ", "મદદ અને સુલભતા"],
+  hi: ["सारांश", "यात्रा की योजना", "मेरे टिकट", "यूनिवर्सल ट्रैवल आईडी", "बस पास", "वॉइस सहायक", "कंडक्टर पोर्टल", "प्रशासक पोर्टल", "सहायता और पहुंच"],
+  kn: ["ಅವಲೋಕನ", "ಪ್ರಯಾಣ ಯೋಜಿಸಿ", "ನನ್ನ ಟಿಕೆಟ್‌ಗಳು", "ಯೂನಿವರ್ಸಲ್ ಟ್ರಾವೆಲ್ ID", "ಬಸ್ ಪಾಸ್‌ಗಳು", "ಧ್ವನಿ ಸಹಾಯಕ", "ಕಂಡಕ್ಟರ್ ಪೋರ್ಟಲ್", "ನಿರ್ವಾಹಕ ಪೋರ್ಟಲ್", "ಸಹಾಯ ಮತ್ತು ಪ್ರವೇಶ"],
+  ks: ["نظر", "سفر منصوبہ", "میان ٹکٹ", "عالمی سفر شناخت", "بس پاس", "آواز مددگار", "کنڈکٹرو پورٹل", "انتظامیہ پورٹل", "مدد تہ رسائی"],
+  gom: ["अवलोकन", "प्रवास नियोजन", "म्हजीं तिकीटां", "युनिवर्सल ट्रॅवल आयडी", "बस पास", "आवाज सहाय्यक", "कंडक्टर पोर्टल", "प्रशासक पोर्टल", "मदत आनी प्रवेश"],
+  mai: ["अवलोकन", "यात्रा योजना", "हमर टिकट", "यूनिवर्सल ट्रैवल आईडी", "बस पास", "आवाज सहायक", "कंडक्टर पोर्टल", "प्रशासक पोर्टल", "सहायता आओर पहुंच"],
+  ml: ["അവലോകനം", "യാത്രാ പദ്ധതി", "എന്റെ ടിക്കറ്റുകൾ", "യൂണിവേഴ്സൽ ട്രാവൽ ഐഡി", "ബസ് പാസ്", "വോയ്സ് സഹായി", "കണ്ടക്ടർ പോർട്ടൽ", "അഡ്മിനിസ്റ്റ്രേറ്റർ പോർട്ടൽ", "സഹായവും പ്രവേശനവും"],
+  mni: ["মংথোনগ", "থংজল যাত্রা", "আইগী টিকত", "ইউনিভার্সাল ট্রাভেল আইডি", "বাস পাস", "খোনজেল মৎঙ", "কন্ডাক্টর পোর্টাল", "অ্যাডমিনিস্ট্রেটর পোর্টাল", "মতেং অমসুং লৌ"],
+  mr: ["आढावा", "प्रवासाची योजना", "माझी तिकिटे", "युनिव्हर्सल ट्रॅवल आयडी", "बस पास", "व्हॉइस सहाय्यक", "कंडक्टर पोर्टल", "प्रशासक पोर्टल", "मदत आणि प्रवेश"],
+  ne: ["अवलोकन", "यात्रा योजना", "मेरा टिकटहरू", "युनिभर्सल ट्राभेल आईडी", "बस पास", "आवाज सहायक", "कन्डक्टोर पोर्टल", "प्रशासक पोर्टल", "मद्दत र पहुँच"],
+  or: ["ଅବଲୋକନ", "ଯାତ୍ରା ଯୋଜନା", "ମୋ ଟିକେଟ୍", "ୟୁନିଭର୍ସାଲ୍ ଟ୍ରାଭେଲ୍ ID", "ବସ୍ ପାସ୍", "ଭଏସ୍ ସହାୟକ", "କଣ୍ଡକ୍ଟର୍ ପୋର୍ଟାଲ୍", "ପ୍ରଶାସକ ପୋର୍ଟାଲ୍", "ସହାୟତା ଓ ସୁବିଧା"],
+  pa: ["ਰੂਪ-ਰੇਖਾ", "ਯਾਤਰਾ ਦੀ ਯੋਜਨਾ", "ਮੇਰੇ ਟਿਕਟ", "ਯੂਨੀਵਰਸਲ ਟ੍ਰੈਵਲ ਆਈਡੀ", "ਬੱਸ ਪਾਸ", "ਵੌਇਸ ਸਹਾਇਕ", "ਕੰਡਕਟਰ ਪੋਰਟਲ", "ਪ੍ਰਸ਼ਾਸਕ ਪੋਰਟਲ", "ਮਦਦ ਅਤੇ ਪਹੁੰਚ"],
+  sa: ["अवलोकनम्", "यात्रायोजनम्", "मम टिकटानि", "सार्वत्रिकयात्रापरिचयः", "बस-पास्", "ध्वनि-सहायकः", "वाहक-मञ्चः", "प्रशासक-मञ्चः", "सहायताः अभिगमश्च"],
+  sat: ["नज़र", "सोराक थापोन", "इंयाक् टिकटको", "Universal Travel ID", "बस पास", "आवा सहायक", "कंडक्टोर पोर्टल", "प्रशासक पोर्टल", "गोड़ो आर लागाव"],
+  sd: ["جائزو", "سفر جو منصوبو", "منهنجا ٽڪيٽ", "يونورسل ٽراول آئيڊي", "بس پاس", "آواز مددگار", "ڪنڊڪٽر پورٹل", "منتظم پورٹل", "مدد ۽ رسائي"],
+  ta: ["மேலோட்டம்", "பயணத்தை திட்டமிடு", "என் டிக்கெட்டுகள்", "பொது பயண அடையாளம்", "பஸ் பாஸ்", "குரல் உதவியாளர்", "கண்டக்டர் போர்டல்", "நிர்வாக போர்டல்", "உதவி மற்றும் அணுகல்"],
+  te: ["సారాంశం", "ప్రయాణాన్ని ప్లాన్ చేయండి", "నా టికెట్లు", "యూనివర్సల్ ట్రావెల్ ID", "బస్ పాసులు", "వాయిస్ సహాయకుడు", "కండక్టర్ పోర్టల్", "నిర్వాహక పోర్టల్", "సహాయం మరియు అందుబాటు"],
+  ur: ["جائزہ", "سفر کی منصوبہ بندی", "میرے ٹکٹ", "یونیورسل ٹراول آئی ڈی", "بس پاس", "صوتی معاون", "کنڈکٹر پورٹل", "انتظامی پورٹل", "مدد اور رسائی"]
+};
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
@@ -108,10 +137,41 @@ function translate(label) {
   return dictionary[label] || label;
 }
 
+function buildLanguageMenu() {
+  const container = $("#language-options");
+  container.replaceChildren(...LANGUAGE_OPTIONS.map(([code, nativeName, englishName]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "language-option";
+    button.dataset.language = code;
+    button.setAttribute("role", "option");
+    button.setAttribute("aria-selected", code === activeLanguage ? "true" : "false");
+    button.innerHTML = `<span>${nativeName}</span><small>${englishName}</small>`;
+    button.addEventListener("click", () => {
+      setLanguage(code);
+      $(".language-menu").classList.remove("open");
+      $("#language-toggle").setAttribute("aria-expanded", "false");
+    });
+    return button;
+  }));
+}
+
 function setLanguage(language) {
+  if (!LANGUAGE_OPTIONS.some(([code]) => code === language)) language = "en";
   activeLanguage = language;
-  document.documentElement.lang = language === "te" ? "te" : "en";
-  $("#language-toggle").innerHTML = language === "te" ? "English <span>⌄</span>" : "తెలుగు <span>⌄</span>";
+  document.documentElement.lang = language;
+  const selected = LANGUAGE_OPTIONS.find(([code]) => code === language);
+  $("#language-current").textContent = selected ? selected[1] : "English";
+  $$(".language-option").forEach((option) => {
+    const isActive = option.dataset.language === language;
+    option.classList.toggle("active", isActive);
+    option.setAttribute("aria-selected", isActive ? "true" : "false");
+  });
+  try {
+    localStorage.setItem("asr-utid-language", language);
+  } catch (error) {
+    toast(`Could not save language preference: ${error.message}`, true);
+  }
   const navLabels = {
     overview: "Overview", journey: "Plan a journey", tickets: "My tickets",
     utid: "Universal Travel ID", passes: "Bus passes", voice: "Voice assistant",
@@ -123,7 +183,11 @@ function setLanguage(language) {
     if (label) {
       element.dataset.label = label;
       const textNode = Array.from(element.childNodes).find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
-      if (textNode) textNode.textContent = ` ${translate(label)}`;
+      if (textNode) {
+        const nativeLabels = NATIVE_NAV_LABELS[language] || NATIVE_NAV_LABELS.en;
+        const indexByKey = { overview: 0, journey: 1, tickets: 2, utid: 3, passes: 4, voice: 5, conductor: 6, admin: 7, help: 8 };
+        textNode.textContent = ` ${nativeLabels[indexByKey[key] ?? 0]}`;
+      }
     }
   });
   if (language === "te") {
@@ -167,7 +231,9 @@ function setLanguage(language) {
       utid: "Universal Travel ID", passes: "Bus passes", voice: "Voice assistant",
       conductor: "Conductor portal", admin: "Administrator portal", help: "Help & accessibility"
     };
-    $("#current-section").textContent = translate(labels[pageName] || labels.overview);
+    const nativeLabels = NATIVE_NAV_LABELS[language] || NATIVE_NAV_LABELS.en;
+    const indexByKey = { overview: 0, journey: 1, tickets: 2, utid: 3, passes: 4, voice: 5, conductor: 6, admin: 7, help: 8 };
+    $("#current-section").textContent = nativeLabels[indexByKey[pageName] ?? 0];
   }
 }
 
@@ -318,13 +384,8 @@ function formatFare(amount) {
 }
 
 function getPassengerName() {
-  try {
-    const profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
-    return profile && typeof profile.name === "string" ? profile.name : "Guest passenger";
-  } catch (error) {
-    toast(`Could not read passenger profile: ${error.message}`, true);
-    return "Guest passenger";
-  }
+  const profile = passengerProfiles.find((entry) => entry.id === activeProfileId);
+  return profile ? profile.name : "Guest passenger";
 }
 
 function generateTicketNumber() {
@@ -522,31 +583,141 @@ function setPassengerProfile(event) {
     toast("Enter a passenger name to create a local profile.", true);
     return;
   }
-  const profile = { name, language: $("#passenger-language").value, createdAt: new Date().toISOString() };
+  const previousActiveProfileId = activeProfileId;
+  const profile = {
+    id: window.crypto && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    name,
+    language: $("#passenger-language").value,
+    createdAt: new Date().toISOString()
+  };
   try {
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-    $("#utid-display-name").textContent = name;
-    $("#utid-display-number").textContent = "Local demo profile · ID issuance not configured";
-    $(".profile-name").textContent = name;
-    $(".profile-avatar").textContent = name.slice(0, 1).toUpperCase();
-    toast("Local passenger profile saved. Official UTID issuance is not configured.");
+    passengerProfiles.push(profile);
+    activeProfileId = profile.id;
+    savePassengerProfiles();
+    renderSavedProfiles();
+    renderActivePassengerProfile();
+    $("#passenger-name").value = "";
+    toast("Passenger profile added on this device. Official UTID issuance is not configured.");
   } catch (error) {
+    passengerProfiles = passengerProfiles.filter((entry) => entry.id !== profile.id);
+    activeProfileId = previousActiveProfileId;
+    renderSavedProfiles();
+    renderActivePassengerProfile();
     toast(`Could not save passenger profile: ${error.message}`, true);
+  }
+}
+
+function savePassengerProfiles() {
+  localStorage.setItem(PROFILES_KEY, JSON.stringify({ profiles: passengerProfiles, activeProfileId }));
+}
+
+function renderSavedProfiles() {
+  const select = $("#saved-profiles");
+  $("#remove-profile").disabled = passengerProfiles.length === 0;
+  if (!passengerProfiles.length) {
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = "No passenger profiles yet";
+    select.replaceChildren(option);
+    select.disabled = true;
+    return;
+  }
+  select.replaceChildren(...passengerProfiles.map((profile) => {
+    const option = document.createElement("option");
+    option.value = profile.id;
+    option.textContent = profile.name;
+    return option;
+  }));
+  select.value = activeProfileId;
+  select.disabled = false;
+}
+
+function renderActivePassengerProfile() {
+  const profile = passengerProfiles.find((entry) => entry.id === activeProfileId);
+  $("#utid-display-name").textContent = profile ? profile.name : "Not registered";
+  $("#utid-display-number").textContent = profile
+    ? "Local demo profile · ID issuance not configured"
+    : "Register to get your ID";
+  $(".profile-name").textContent = profile ? profile.name : "Passenger";
+  $(".profile-avatar").textContent = profile ? profile.name.slice(0, 1).toUpperCase() : "P";
+  $(".utid-avatar").textContent = profile ? profile.name.slice(0, 1).toUpperCase() : "P";
+  if (profile) $("#passenger-language").value = preferredLanguageValue(profile.language);
+}
+
+function preferredLanguageValue(language) {
+  const match = LANGUAGE_OPTIONS.find(([code, nativeName, englishName]) =>
+    language === code || language === nativeName || language === englishName
+  );
+  const telugu = LANGUAGE_OPTIONS.find(([code]) => code === "te");
+  return match ? match[1] : telugu[1];
+}
+
+function activatePassengerProfile(profileId) {
+  if (!passengerProfiles.some((profile) => profile.id === profileId)) return;
+  activeProfileId = profileId;
+  try {
+    savePassengerProfiles();
+    renderSavedProfiles();
+    renderActivePassengerProfile();
+    toast(`Switched to ${getPassengerName()}.`);
+  } catch (error) {
+    toast(`Could not switch passenger profile: ${error.message}`, true);
+  }
+}
+
+function removePassengerProfile() {
+  const profile = passengerProfiles.find((entry) => entry.id === $("#saved-profiles").value);
+  if (!profile || !window.confirm(`Remove the local profile for ${profile.name}?`)) return;
+  const previousProfiles = passengerProfiles;
+  const previousActiveProfileId = activeProfileId;
+  passengerProfiles = passengerProfiles.filter((entry) => entry.id !== profile.id);
+  if (activeProfileId === profile.id) {
+    activeProfileId = passengerProfiles.length ? passengerProfiles[0].id : null;
+  }
+  try {
+    savePassengerProfiles();
+    renderSavedProfiles();
+    renderActivePassengerProfile();
+    toast(`Removed the local profile for ${profile.name}.`);
+  } catch (error) {
+    passengerProfiles = previousProfiles;
+    activeProfileId = previousActiveProfileId;
+    renderSavedProfiles();
+    renderActivePassengerProfile();
+    toast(`Could not remove passenger profile: ${error.message}`, true);
   }
 }
 
 function restorePassengerProfile() {
   try {
-    const profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
-    if (!profile || typeof profile.name !== "string") return;
-    $("#utid-display-name").textContent = profile.name;
-    $("#utid-display-number").textContent = "Local demo profile · ID issuance not configured";
-    $("#passenger-name").value = profile.name;
-    $("#passenger-language").value = profile.language || "Telugu";
-    $(".profile-name").textContent = profile.name;
-    $(".profile-avatar").textContent = profile.name.slice(0, 1).toUpperCase();
+    const savedProfiles = localStorage.getItem(PROFILES_KEY);
+    if (savedProfiles) {
+      const saved = JSON.parse(savedProfiles);
+      if (!saved || !Array.isArray(saved.profiles)) throw new Error("Saved passenger profiles are invalid.");
+      passengerProfiles = saved.profiles.filter((profile) =>
+        profile && typeof profile.id === "string" && typeof profile.name === "string"
+      );
+      activeProfileId = passengerProfiles.some((profile) => profile.id === saved.activeProfileId)
+        ? saved.activeProfileId
+        : (passengerProfiles[0] ? passengerProfiles[0].id : null);
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+      if (legacy && typeof legacy.name === "string") {
+        const profile = {
+          id: "legacy-profile",
+          name: legacy.name,
+          language: preferredLanguageValue(legacy.language),
+          createdAt: legacy.createdAt || new Date().toISOString()
+        };
+        passengerProfiles = [profile];
+        activeProfileId = profile.id;
+        savePassengerProfiles();
+      }
+    }
+    renderSavedProfiles();
+    renderActivePassengerProfile();
   } catch (error) {
-    toast(`Could not restore passenger profile: ${error.message}`, true);
+    toast(`Could not restore passenger profiles: ${error.message}`, true);
   }
 }
 
@@ -724,7 +895,7 @@ function say(text) {
   if (!("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = activeLanguage === "te" ? "te-IN" : "en-IN";
+  utterance.lang = activeLanguage === "en" ? "en-IN" : `${activeLanguage}-IN`;
   window.speechSynthesis.speak(utterance);
 }
 
@@ -744,7 +915,7 @@ function startVoice() {
   }
   if (recognition) recognition.abort();
   recognition = new SpeechRecognition();
-  recognition.lang = activeLanguage === "te" ? "te-IN" : "en-IN";
+  recognition.lang = activeLanguage === "en" ? "en-IN" : `${activeLanguage}-IN`;
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
   recognition.onstart = () => {
@@ -792,8 +963,21 @@ function wireApp() {
   $("#journey-form").addEventListener("submit", handleJourneySearch);
   $("#route-form").addEventListener("submit", createRoute);
   $("#utid-form").addEventListener("submit", setPassengerProfile);
+  $("#saved-profiles").addEventListener("change", (event) => activatePassengerProfile(event.target.value));
+  $("#remove-profile").addEventListener("click", removePassengerProfile);
   $("#conductor-form").addEventListener("submit", handleConductorTicket);
-  $("#language-toggle").addEventListener("click", () => setLanguage(activeLanguage === "en" ? "te" : "en"));
+  $("#language-toggle").addEventListener("click", (event) => {
+    event.stopPropagation();
+    const menu = $(".language-menu");
+    const open = menu.classList.toggle("open");
+    $("#language-toggle").setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".language-menu")) {
+      $(".language-menu").classList.remove("open");
+      $("#language-toggle").setAttribute("aria-expanded", "false");
+    }
+  });
   $("#mic-button").addEventListener("click", startVoice);
   $("#stop-voice").addEventListener("click", stopVoice);
   $$(".prompt-chip").forEach((button) => button.addEventListener("click", () => {
@@ -840,6 +1024,21 @@ function registerServiceWorker() {
 
 async function init() {
   initMandalOptions();
+  buildLanguageMenu();
+  const passengerLanguage = $("#passenger-language");
+  passengerLanguage.replaceChildren(...LANGUAGE_OPTIONS.map(([code, nativeName, englishName]) => {
+    const option = document.createElement("option");
+    option.value = nativeName;
+    option.textContent = `${nativeName} — ${englishName}`;
+    return option;
+  }));
+  let savedLanguage = "en";
+  try {
+    savedLanguage = localStorage.getItem("asr-utid-language") || "en";
+  } catch (error) {
+    savedLanguage = "en";
+  }
+  setLanguage(savedLanguage);
   loadRoutes();
   renderAdminRoutes();
   refreshConductorOptions();
