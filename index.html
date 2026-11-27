@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10233f">
+    <meta name="description" content="ASR UTID — connected public transport for Alluri Sitharama Raju District.">
+    <title>ASR UTID — Your District. Your Transport.</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styling.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#" aria-label="ASR UTID home" data-page="overview">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M7 31.5h34M11 31.5l4-9h18l5 9M18 22.5v-6h13v6M20 31.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm13 0a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M24 7v7m-5-3 5 3 5-3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="brand-copy"><strong>ASR <span>UTID</span></strong><small>ONE CONNECTED JOURNEY</small></span>
+        </a>
+
+        <div class="sidebar-label">WORKSPACE</div>
+        <nav class="main-nav" aria-label="Main navigation">
+          <button class="nav-link active" data-page="overview"><span class="nav-icon">⌂</span>Overview</button>
+          <button class="nav-link" data-page="journey"><span class="nav-icon">⌁</span>Plan a journey</button>
+          <button class="nav-link" data-page="tickets"><span class="nav-icon">▤</span>My tickets <span class="nav-count" id="ticket-count">0</span></button>
+          <button class="nav-link" data-page="utid"><span class="nav-icon">▣</span>Universal Travel ID</button>
+          <button class="nav-link" data-page="passes"><span class="nav-icon">▧</span>Bus passes</button>
+          <button class="nav-link" data-page="voice"><span class="nav-icon">◖</span>Voice assistant</button>
+        </nav>
+
+        <div class="sidebar-label portal-label">PORTALS</div>
+        <nav class="portal-nav" aria-label="Portal selection">
+          <button class="portal-link" data-mode="conductor"><span class="portal-dot conductor-dot"></span>Conductor portal</button>
+          <button class="portal-link" data-mode="admin"><span class="portal-dot admin-dot"></span>Administrator portal</button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="district-note">
+            <span class="district-emblem">ASR</span>
+            <div><strong>Alluri Sitharama Raju</strong><small>ASR DISTRICT · LOCAL TRAVEL</small></div>
+          </div>
+          <button class="help-link" data-page="help"><span>?</span>Help & accessibility</button>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobile-menu" aria-label="Open navigation">☰</button>
+          <div class="breadcrumb"><span>ASR District</span><span class="crumb-slash">/</span><strong id="current-section">Overview</strong></div>
+          <div class="topbar-actions">
+            <div class="connection-pill" id="connection-pill"><span class="connection-dot"></span><span id="connection-label">Online</span></div>
+            <div class="language-menu">
+              <button class="language-button" id="language-toggle" aria-label="Switch language" aria-haspopup="listbox" aria-expanded="false">
+                <span id="language-current">English</span> <span aria-hidden="true">⌄</span>
+              </button>
+              <div class="language-options" id="language-options" role="listbox" aria-label="Choose language"></div>
+            </div>
+            <button class="theme-button" id="theme-toggle" aria-label="Switch to dark mode" title="Switch theme">◐</button>
+            <button class="profile-button" id="profile-button" aria-label="Passenger profile"><span class="profile-avatar">P</span><span class="profile-name">Passenger</span><span class="profile-chevron">⌄</span></button>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <section class="page-view active" id="page-overview">
+            <div class="welcome-row">
+              <div>
+                <p class="eyebrow"><span class="eyebrow-line"></span>YOUR DISTRICT. YOUR TRANSPORT.</p>
+                <h1>One ID. <span>Many journeys.</span></h1>
+                <p class="welcome-copy">A simpler way to move around Alluri Sitharama Raju District.</p>
+              </div>
+              <div class="headquarters-chip"><span class="hq-pin">⌖</span><span><small>DISTRICT HEADQUARTERS</small><strong>Paderu</strong></span></div>
+            </div>
+
+            <div class="hero-card">
+              <div class="hero-content">
+                <div class="hero-badge"><span class="badge-pulse"></span>CONNECTED IN ASR</div>
+                <h2>Every journey<br>starts <em>together.</em></h2>
+                <p>Find a verified route, book a ticket, and travel with your ASR Universal Travel ID.</p>
+                <button class="button button-white" data-page="journey">Plan your journey <span>→</span></button>
+              </div>
+              <div class="hero-art" aria-hidden="true">
+                <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+                <div class="art-sun"></div><div class="art-hill hill-back"></div><div class="art-hill hill-front"></div>
+                <div class="art-road"></div>
+                <div class="art-bus"><div class="bus-window"></div><div class="bus-window second"></div><div class="bus-front"></div><i></i><i></i></div>
+                <span class="art-stop stop-one">Paderu</span><span class="art-stop stop-two">Your stop</span>
+                <span class="art-route-dot dot-one"></span><span class="art-route-dot dot-two"></span>
+                <div class="art-person person-one"></div><div class="art-person person-two"></div>
+              </div>
+              <div class="hero-pattern"></div>
+            </div>
+
+            <div class="section-heading">
+              <div><p class="eyebrow muted-eyebrow">MADE FOR LOCAL TRAVEL</p><h2>Everything for your journey</h2></div>
+              <button class="text-button" data-page="journey">Explore services <span>→</span></button>
+            </div>
+            <div class="service-grid">
+              <button class="service-card" data-page="journey"><span class="service-icon blue-icon">⌁</span><span class="service-copy"><strong>Plan a journey</strong><small>Find available verified routes</small></span><span class="service-arrow">↗</span></button>
+              <button class="service-card" data-page="tickets"><span class="service-icon cyan-icon">▤</span><span class="service-copy"><strong>Digital tickets</strong><small>Keep your tickets in one place</small></span><span class="service-arrow">↗</span></button>
+              <button class="service-card" data-page="utid"><span class="service-icon violet-icon">▣</span><span class="service-copy"><strong>Universal Travel ID</strong><small>One identity for district travel</small></span><span class="service-arrow">↗</span></button>
+              <button class="service-card" data-page="voice"><span class="service-icon green-icon">◖</span><span class="service-copy"><strong>Voice assistance</strong><small>Help in Telugu or English</small></span><span class="service-arrow">↗</span></button>
+            </div>
+
+            <div class="lower-grid">
+              <article class="info-panel mandal-panel">
+                <div class="panel-title-row"><div><p class="eyebrow muted-eyebrow">LOCAL COVERAGE</p><h3>One district, 11 mandals</h3></div><span class="mandal-count">11</span></div>
+                <p class="panel-description">ASR UTID is built exclusively for Alluri Sitharama Raju District.</p>
+                <div class="mandal-chips" id="mandal-list"></div>
+              </article>
+              <article class="info-panel service-status">
+                <div class="panel-title-row"><div><p class="eyebrow muted-eyebrow">TRANSPORT DATA</p><h3>Verified by local admins</h3></div><span class="status-icon">✓</span></div>
+                <p class="panel-description">Only administrator-entered routes, stops and schedules appear in journey search.</p>
+                <div class="data-empty-inline"><span class="small-status-dot"></span><span id="route-summary">No routes have been published yet.</span></div>
+                <button class="text-button admin-shortcut" data-mode="admin">Manage district data <span>→</span></button>
+              </article>
+            </div>
+            <footer class="footer-note"><span>ASR UTID</span> · Your District. Your Transport. One Connected Journey.<span class="footer-right">Designed for everyone in ASR District</span></footer>
+          </section>
+
+          <section class="page-view" id="page-journey">
+            <div class="page-intro"><p class="eyebrow"><span class="eyebrow-line"></span>TRAVEL AROUND ASR</p><h1>Plan a <span>journey</span></h1><p>Search routes published by the ASR District transport administrator.</p></div>
+            <div class="planner-card">
+              <div class="planner-header"><div class="planner-symbol">⌁</div><div><h2>Where would you like to go?</h2><p>Choose your mandals and enter verified boarding and destination stops.</p></div><span class="district-only">ASR DISTRICT ONLY</span></div>
+              <form id="journey-form">
+                <div class="journey-fields">
+                  <label class="field-group"><span class="field-label">FROM MANDAL</span><select id="from-mandal" required></select></label>
+                  <label class="field-group"><span class="field-label">BOARDING VILLAGE OR STOP</span><input id="from-stop" required autocomplete="off" placeholder="Enter a published stop name"></label>
+                  <div class="journey-direction" aria-hidden="true">→</div>
+                  <label class="field-group"><span class="field-label">TO MANDAL</span><select id="to-mandal" required></select></label>
+                  <label class="field-group"><span class="field-label">DESTINATION VILLAGE OR STOP</span><input id="to-stop" required autocomplete="off" placeholder="Enter a published stop name"></label>
+                </div>
+                <div class="planner-footer"><p><span class="info-small">i</span>Routes and fares are shown only after they are verified and published by an administrator. UPI is a payment selection only in this prototype.</p><label class="booking-payment"><span>PAYMENT</span><select id="booking-payment"><option value="Cash">Cash</option><option value="UPI">UPI (record only)</option></select></label><button class="button button-primary" type="submit">Search routes <span>→</span></button></div>
+              </form>
+            </div>
+            <div class="results-heading"><div><p class="eyebrow muted-eyebrow">YOUR SEARCH</p><h2>Available routes</h2></div><span id="results-count" class="results-count">—</span></div>
+            <div id="route-results" class="route-results"><div class="empty-state"><div class="empty-illustration"><span>⌁</span><i></i><i></i><i></i></div><h3>Ready when your district is</h3><p>Once verified route information is published, matching services will appear here. No sample or unverified schedules are displayed.</p><button class="text-button" data-mode="admin">Administrator: add verified routes <span>→</span></button></div></div>
+          </section>
+
+          <section class="page-view" id="page-tickets">
+            <div class="page-intro"><p class="eyebrow"><span class="eyebrow-line"></span>YOUR TRAVEL, IN ONE PLACE</p><h1>My <span>tickets</span></h1><p>View tickets issued to this browser profile. Offline tickets are saved on this device.</p></div>
+            <div class="ticket-toolbar"><div class="ticket-summary"><span class="ticket-summary-icon">▤</span><div><strong id="ticket-total">0 tickets</strong><small>Your local ticket wallet</small></div></div><button class="button button-outline" data-page="journey">Find a route <span>→</span></button></div>
+            <div id="tickets-list" class="tickets-list"></div>
+          </section>
+
+          <section class="page-view" id="page-utid">
+            <div class="page-intro"><p class="eyebrow"><span class="eyebrow-line"></span>ONE ID. MANY JOURNEYS.</p><h1>Universal Travel <span>ID</span></h1><p>A district travel identity designed for every passenger. Aadhaar and smartphone ownership are not required.</p></div>
+            <div class="utid-layout">
+              <article class="utid-card">
+                <div class="utid-card-top"><div class="utid-card-brand"><span class="mini-brand">ASR</span><div><strong>ASR UTID</strong><small>ALLURI SITHARAMA RAJU DISTRICT</small></div></div><span class="card-chip">TRAVEL ID</span></div>
+                <div class="utid-card-middle"><div class="utid-avatar">P</div><div><small>PASSENGER NAME</small><strong id="utid-display-name">Not registered</strong><small>UNIVERSAL TRAVEL ID</small><strong class="utid-number" id="utid-display-number">Register to get your ID</strong></div></div>
+                <div class="utid-card-bottom"><span>ONE DISTRICT · ONE CONNECTED JOURNEY</span><span class="card-waves">〰</span></div>
+              </article>
+              <article class="info-panel registration-panel"><p class="eyebrow muted-eyebrow">PASSENGER PROFILE</p><h2>Register for a travel ID</h2><p class="panel-description">Create a local demo profile. Real identity verification and card issuance require an authorized service.</p><form id="utid-form"><label class="field-group"><span class="field-label">FULL NAME</span><input id="passenger-name" maxlength="60" placeholder="Enter passenger name" required></label><label class="field-group"><span class="field-label">PREFERRED LANGUAGE</span><select id="passenger-language"><option>Telugu</option><option>English</option><option>Hindi</option></select></label><button class="button button-primary full-button" type="submit">Create local profile <span>→</span></button></form><div class="privacy-note">Your profile stays in this browser. No Aadhaar or phone number is requested.</div></article>
+            </div>
+            <div class="feature-row"><div><span class="feature-check">✓</span><span><strong>Physical or digital ID</strong><small>Designed for both card and digital access</small></span></div><div><span class="feature-check">✓</span><span><strong>Conductor-assisted</strong><small>Travel support without a smartphone</small></span></div><div><span class="feature-check">✓</span><span><strong>Lost card recovery</strong><small>Recovery process needs admin setup</small></span></div></div>
+          </section>
+
+          <section class="page-view" id="page-passes">
+            <div class="page-intro"><p class="eyebrow"><span class="eyebrow-line"></span>TRAVEL BENEFITS</p><h1>Bus <span>passes</span></h1><p>Student passes and authorized concessions for eligible ASR District passengers.</p></div>
+            <div class="pass-notice"><span class="notice-symbol">i</span><div><strong>Benefits are never assumed</strong><p>Concessions are applied only after eligibility is verified by an authorized administrator and configured for ASR District.</p></div></div>
+            <div class="pass-grid"><article class="pass-card"><span class="pass-icon student-pass">✳</span><p class="eyebrow muted-eyebrow">STUDENT TRAVEL</p><h2>Student bus pass</h2><p>Pass application and renewal workflows can be enabled when district eligibility rules are configured.</p><span class="feature-status">Not configured</span></article><article class="pass-card"><span class="pass-icon travel-benefit">♡</span><p class="eyebrow muted-eyebrow">AUTHORIZED BENEFITS</p><h2>Travel concessions</h2><p>Eligible benefits are recorded transparently, with approval and transaction reporting.</p><span class="feature-status">No benefits configured</span></article></div>
+          </section>
+
+          <section class="page-view" id="page-voice">
+            <div class="page-intro"><p class="eyebrow"><span class="eyebrow-line"></span>HERE TO HELP</p><h1>Talk to your <span>travel assistant</span></h1><p>Ask about journey planning, tickets or travel IDs. Voice recognition depends on browser and device support.</p></div>
+            <div class="voice-layout"><article class="voice-card"><div class="voice-orb" id="voice-orb"><span>◖</span><i class="voice-wave wave-a"></i><i class="voice-wave wave-b"></i><i class="voice-wave wave-c"></i></div><p class="voice-status" id="voice-status">Your assistant is ready</p><p class="voice-caption" id="voice-caption">Tap the microphone and speak in Telugu or English.</p><button class="button button-primary mic-button" id="mic-button"><span class="mic-symbol">●</span>Start speaking</button><button class="text-button stop-voice" id="stop-voice">Stop listening</button></article><article class="info-panel voice-help"><p class="eyebrow muted-eyebrow">TRY ASKING</p><h2>How can I help?</h2><button class="prompt-chip" data-prompt="How do I plan a journey?">“How do I plan a journey?”</button><button class="prompt-chip" data-prompt="How can I get a travel ID?">“How can I get a travel ID?”</button><button class="prompt-chip" data-prompt="Show my tickets">“Show my tickets”</button><div class="voice-support"><span>◉</span><p>When offline, use the on-screen prompts for basic travel guidance. No route or fare is invented.</p></div></article></div>
+          </section>
+
+          <section class="page-view" id="page-conductor">
+            <div class="page-intro"><p class="eyebrow"><span class="eyebrow-line"></span>CONDUCTOR WORKSPACE</p><h1>Conductor <span>portal</span></h1><p>Issue a ticket from a verified route or assist a passenger with a local guest ticket.</p></div>
+            <div class="portal-banner conductor-banner"><span class="portal-banner-icon">▤</span><div><strong>Offline-ready ticketing</strong><p>Tickets are stored locally and will remain queued until a district synchronization service is configured. Cash and UPI are recorded as payment selections; no payment is processed in this prototype.</p></div><span class="offline-label" id="conductor-online-label">ONLINE</span></div>
+            <div class="conductor-grid"><article class="info-panel conductor-form-panel"><p class="eyebrow muted-eyebrow">NEW TICKET</p><h2>Issue a journey ticket</h2><form id="conductor-form"><label class="field-group"><span class="field-label">VERIFIED ROUTE</span><select id="conductor-route" required><option value="">No verified routes available</option></select></label><label class="field-group"><span class="field-label">PASSENGER NAME (OPTIONAL FOR GUEST)</span><input id="conductor-passenger" maxlength="60" placeholder="Guest passenger"></label><label class="field-group"><span class="field-label">PAYMENT SELECTION</span><select id="conductor-payment"><option value="Cash">Cash</option><option value="UPI">UPI (record only)</option></select></label><button class="button button-primary full-button" id="issue-ticket-button" type="submit" disabled>Issue ticket <span>→</span></button></form><div class="privacy-note">No concession is applied unless eligibility has been verified and enabled.</div></article><article class="info-panel conductor-collection"><p class="eyebrow muted-eyebrow">DEVICE COLLECTIONS</p><h2>Tickets issued today</h2><div class="collection-number" id="collection-total">0</div><p>Ticket records created today on this device</p><div class="collection-divider"></div><button class="button button-outline full-button" data-page="tickets">View ticket log <span>→</span></button></article></div>
+          </section>
+
+          <section class="page-view" id="page-admin">
+            <div class="page-intro"><p class="eyebrow"><span class="eyebrow-line"></span>DISTRICT TRANSPORT DATA</p><h1>Administrator <span>portal</span></h1><p>Manage verified routes for the 11 ASR District mandals. This prototype stores data in this browser only.</p></div>
+            <div class="admin-warning"><span>!</span><p><strong>Administrative data is local to this device.</strong> Do not use this prototype as a production registry. Only enter route details that have been officially verified.</p></div>
+            <div class="admin-layout"><article class="info-panel admin-form-panel"><div class="panel-title-row"><div><p class="eyebrow muted-eyebrow">PUBLISH VERIFIED SERVICE</p><h2>Add a route</h2></div><span class="secure-mark">⌑</span></div><form id="route-form"><div class="form-grid"><label class="field-group"><span class="field-label">FROM MANDAL</span><select id="admin-from-mandal" required></select></label><label class="field-group"><span class="field-label">FROM VERIFIED STOP</span><input id="admin-from-stop" maxlength="80" placeholder="Verified village or stop name" required></label><label class="field-group"><span class="field-label">TO MANDAL</span><select id="admin-to-mandal" required></select></label><label class="field-group"><span class="field-label">TO VERIFIED STOP</span><input id="admin-to-stop" maxlength="80" placeholder="Verified village or stop name" required></label><label class="field-group"><span class="field-label">BUS / SERVICE REFERENCE</span><input id="admin-bus" maxlength="50" placeholder="Verified bus or service ID" required></label><label class="field-group"><span class="field-label">FARE (₹)</span><input id="admin-fare" type="number" min="0" step="0.5" placeholder="Published fare" required></label><label class="field-group"><span class="field-label">DEPARTURE (OPTIONAL)</span><input id="admin-departure" type="time"></label><label class="field-group"><span class="field-label">DURATION IN MINUTES (OPTIONAL)</span><input id="admin-duration" type="number" min="1" step="1" placeholder="Verified duration"></label></div><button class="button button-primary" type="submit">Publish verified route <span>→</span></button></form><p class="privacy-note admin-footnote">Publishing here makes the route visible only in this browser's local prototype data.</p></article><aside class="admin-side"><article class="info-panel admin-summary"><p class="eyebrow muted-eyebrow">CURRENT REGISTER</p><h2>Route data</h2><div class="admin-stat"><strong id="admin-route-count">0</strong><span>published routes</span></div><div class="admin-stat"><strong>11</strong><span>district mandals</span></div><div class="admin-headquarters"><span>⌖</span><span><small>HEADQUARTERS</small><strong>Paderu</strong></span></div></article></aside></div>
+            <div class="admin-routes-section"><div class="section-heading"><div><p class="eyebrow muted-eyebrow">CURRENTLY PUBLISHED</p><h2>Verified routes</h2></div><span class="results-count" id="admin-routes-count-label">0 routes</span></div><div id="admin-route-list"></div></div>
+          </section>
+
+          <section class="page-view" id="page-help">
+            <div class="page-intro"><p class="eyebrow"><span class="eyebrow-line"></span>ACCESSIBLE FOR EVERYONE</p><h1>Help & <span>accessibility</span></h1><p>ASR UTID is designed to work for passengers with different devices and travel needs.</p></div>
+            <div class="help-grid"><article class="info-panel"><span class="help-icon">◉</span><h2>Need a smartphone?</h2><p>No. A conductor can assist with ticketing. A physical travel ID is also part of the service design.</p></article><article class="info-panel"><span class="help-icon">◖</span><h2>Prefer Telugu?</h2><p>Use the language button to switch the interface labels. Voice assistance supports Telugu and English where your browser provides speech services.</p></article><article class="info-panel"><span class="help-icon">⌁</span><h2>Travelling offline?</h2><p>Previously saved route data and locally issued tickets can remain available on this device. Synchronization needs internet access.</p></article></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div class="toast-region" id="toast-region" aria-live="polite"></div>
+    <div class="modal-backdrop" id="ticket-modal" hidden>
+      <div class="ticket-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <button class="modal-close" id="modal-close" aria-label="Close ticket">×</button>
+        <div class="ticket-modal-mark">ASR UTID <span>DISTRICT TRAVEL</span></div>
+        <div class="ticket-confirmation"><span>✓</span><div><strong id="modal-title">Ticket created</strong><small id="ticket-sync-status">Saved on this device</small></div></div>
+        <div class="ticket-route-label">JOURNEY</div>
+        <div class="ticket-route" id="modal-route"></div>
+        <div class="ticket-details"><div><small>TICKET NUMBER</small><strong id="modal-ticket-number"></strong></div><div><small>PAYMENT</small><strong id="modal-payment"></strong></div><div><small>FARE</small><strong id="modal-fare"></strong></div><div><small>SERVICE</small><strong id="modal-service"></strong></div></div>
+        <div class="qr-wrap" id="modal-qr" aria-label="QR ticket code"></div><p class="qr-caption">Present this ticket reference for verification</p>
+        <button class="button button-primary full-button" id="modal-done">Done</button>
+      </div>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>

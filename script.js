@@ -1,0 +1,858 @@
+"use strict";
+
+const MANDALS = [
+  "Ananthagiri", "Araku Valley", "Chintapalle", "Dumbriguda", "G. Madugula",
+  "Gudem Kotha Veedhi", "Hukumpeta", "Koyyuru", "Munchingi Puttu", "Paderu", "Peda Bayalu"
+];
+const ROUTES_KEY = "asr-utid-routes-v1";
+const PROFILE_KEY = "asr-utid-profile-v1";
+const DB_NAME = "asr-utid-offline";
+const DB_VERSION = 1;
+const TICKET_STORE = "tickets";
+const LANGUAGE_OPTIONS = [
+  ["en", "English", "English"], ["as", "অসমীয়া", "Assamese"], ["bn", "বাংলা", "Bengali"],
+  ["brx", "बड़ो", "Bodo"], ["doi", "डोगरी", "Dogri"], ["gu", "ગુજરાતી", "Gujarati"],
+  ["hi", "हिन्दी", "Hindi"], ["kn", "ಕನ್ನಡ", "Kannada"], ["ks", "کٲشُر", "Kashmiri"],
+  ["gom", "कोंकणी", "Konkani"], ["mai", "मैथिली", "Maithili"], ["ml", "മലയാളം", "Malayalam"],
+  ["mni", "মৈতৈলোন্", "Manipuri"], ["mr", "मराठी", "Marathi"], ["ne", "नेपाली", "Nepali"],
+  ["or", "ଓଡ଼ିଆ", "Odia"], ["pa", "ਪੰਜਾਬੀ", "Punjabi"], ["sa", "संस्कृतम्", "Sanskrit"],
+  ["sat", "ᱥᱟᱱᱛᱟᱲᱤ", "Santali"], ["sd", "سنڌي", "Sindhi"], ["ta", "தமிழ்", "Tamil"],
+  ["te", "తెలుగు", "Telugu"], ["ur", "اردو", "Urdu"]
+];
+const LABELS_EN = {
+  Overview: "Overview",
+  "Plan a journey": "Plan a journey",
+  "My tickets": "My tickets",
+  "Universal Travel ID": "Universal Travel ID",
+  "Bus passes": "Bus passes",
+  "Voice assistant": "Voice assistant",
+  "One ID. Many journeys.": "One ID. Many journeys.",
+  "Plan your journey": "Plan your journey",
+  "Search routes": "Search routes",
+  "Everything for your journey": "Everything for your journey",
+  "One district, 11 mandals": "One district, 11 mandals",
+  "Available routes": "Available routes",
+  "Administrator portal": "Administrator portal",
+  "Conductor portal": "Conductor portal",
+  "Help & accessibility": "Help & accessibility"
+};
+const LABELS_TE = {
+  Overview: "సారాంశం",
+  "Plan a journey": "ప్రయాణాన్ని ప్లాన్ చేయండి",
+  "My tickets": "నా టికెట్లు",
+  "Universal Travel ID": "యూనివర్సల్ ట్రావెల్ ID",
+  "Bus passes": "బస్ పాసులు",
+  "Voice assistant": "వాయిస్ సహాయకుడు",
+  "One ID. Many journeys.": "ఒక ID. అనేక ప్రయాణాలు.",
+  "Plan your journey": "మీ ప్రయాణాన్ని ప్లాన్ చేయండి",
+  "Search routes": "మార్గాలను వెతకండి",
+  "Everything for your journey": "మీ ప్రయాణానికి అన్నీ",
+  "One district, 11 mandals": "ఒక జిల్లా, 11 మండలాలు",
+  "Available routes": "అందుబాటులో ఉన్న మార్గాలు",
+  "Administrator portal": "నిర్వాహక పోర్టల్",
+  "Conductor portal": "కండక్టర్ పోర్టల్",
+  "Help & accessibility": "సహాయం మరియు అందుబాటు",
+  "FROM MANDAL": "నుండి మండలం",
+  "TO MANDAL": "కు మండలం",
+  "BOARDING VILLAGE OR STOP": "ఎక్కే గ్రామం లేదా స్టాప్",
+  "DESTINATION VILLAGE OR STOP": "గమ్య గ్రామం లేదా స్టాప్",
+  "VERIFIED ROUTE": "ధృవీకరించిన మార్గం",
+  "FARE (₹)": "టికెట్ ధర (₹)"
+};
+
+let routes = [];
+let tickets = [];
+let activeLanguage = "en";
+let recognition = null;
+let dbPromise = null;
+
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+const safeText = (value) => String(value == null ? "" : value);
+const escapeHtml = (value) => safeText(value).replace(/[&<>"']/g, (char) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+})[char]);
+
+function toast(message, error = false) {
+  const region = $("#toast-region");
+  const item = document.createElement("div");
+  item.className = `toast${error ? " error" : ""}`;
+  item.textContent = message;
+  region.appendChild(item);
+  window.setTimeout(() => item.remove(), 3800);
+}
+
+function setPage(name) {
+  const page = $(`#page-${name}`);
+  if (!page) return;
+  $$(".page-view").forEach((view) => view.classList.toggle("active", view === page));
+  $$(".nav-link").forEach((link) => link.classList.toggle("active", link.dataset.page === name));
+  const titles = {
+    overview: "Overview", journey: "Plan a journey", tickets: "My tickets",
+    utid: "Universal Travel ID", passes: "Bus passes", voice: "Voice assistant",
+    conductor: "Conductor portal", admin: "Administrator portal", help: "Help & accessibility"
+  };
+  $("#current-section").textContent = translate(titles[name] || titles.overview);
+  $("#sidebar").classList.remove("open");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function setMode(mode) {
+  setPage(mode);
+  if (mode === "admin") renderAdminRoutes();
+  if (mode === "conductor") refreshConductorOptions();
+}
+
+function translate(label) {
+  const dictionary = activeLanguage === "te" ? LABELS_TE : LABELS_EN;
+  return dictionary[label] || label;
+}
+
+function setLanguage(language) {
+  activeLanguage = language;
+  document.documentElement.lang = language === "te" ? "te" : "en";
+  $("#language-toggle").innerHTML = language === "te" ? "English <span>⌄</span>" : "తెలుగు <span>⌄</span>";
+  const navLabels = {
+    overview: "Overview", journey: "Plan a journey", tickets: "My tickets",
+    utid: "Universal Travel ID", passes: "Bus passes", voice: "Voice assistant",
+    help: "Help & accessibility", admin: "Administrator portal", conductor: "Conductor portal"
+  };
+  $$(".nav-link, .portal-link, .help-link").forEach((element) => {
+    const key = element.dataset.page || element.dataset.mode;
+    const label = element.dataset.label || navLabels[key];
+    if (label) {
+      element.dataset.label = label;
+      const textNode = Array.from(element.childNodes).find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+      if (textNode) textNode.textContent = ` ${translate(label)}`;
+    }
+  });
+  if (language === "te") {
+    $("#page-overview h1").innerHTML = "ఒక ID. <span>అనేక ప్రయాణాలు.</span>";
+    $("#page-journey h1").innerHTML = "ప్రయాణాన్ని <span>ప్లాన్ చేయండి</span>";
+    $("#page-tickets h1").innerHTML = "నా <span>టికెట్లు</span>";
+    $("#page-utid h1").innerHTML = "యూనివర్సల్ ట్రావెల్ <span>ID</span>";
+    $("#page-passes h1").innerHTML = "బస్ <span>పాసులు</span>";
+    $("#page-voice h1").innerHTML = "మీ <span>ప్రయాణ సహాయకుడు</span>";
+    $("#page-conductor h1").innerHTML = "కండక్టర్ <span>పోర్టల్</span>";
+    $("#page-admin h1").innerHTML = "నిర్వాహక <span>పోర్టల్</span>";
+    $("#page-help h1").innerHTML = "సహాయం మరియు <span>అందుబాటు</span>";
+    $("#page-overview .welcome-copy").textContent = "అల్లూరి సీతారామరాజు జిల్లాలో ప్రయాణించడానికి సులభమైన మార్గం.";
+    $("#page-overview .hero-content p").textContent = "ధృవీకరించిన మార్గాన్ని కనుగొనండి, టికెట్ బుక్ చేయండి, మీ ASR యూనివర్సల్ ట్రావెల్ IDతో ప్రయాణించండి.";
+    $(".hero-content [data-page='journey']").innerHTML = `${LABELS_TE["Plan your journey"]} <span>→</span>`;
+    $("#journey-form button[type='submit']").innerHTML = `${LABELS_TE["Search routes"]} <span>→</span>`;
+  } else {
+    $("#page-overview h1").innerHTML = "One ID. <span>Many journeys.</span>";
+    $("#page-journey h1").innerHTML = "Plan a <span>journey</span>";
+    $("#page-tickets h1").innerHTML = "My <span>tickets</span>";
+    $("#page-utid h1").innerHTML = "Universal Travel <span>ID</span>";
+    $("#page-passes h1").innerHTML = "Bus <span>passes</span>";
+    $("#page-voice h1").innerHTML = "Talk to your <span>travel assistant</span>";
+    $("#page-conductor h1").innerHTML = "Conductor <span>portal</span>";
+    $("#page-admin h1").innerHTML = "Administrator <span>portal</span>";
+    $("#page-help h1").innerHTML = "Help & <span>accessibility</span>";
+    $("#page-overview .welcome-copy").textContent = "A simpler way to move around Alluri Sitharama Raju District.";
+    $("#page-overview .hero-content p").textContent = "Find a verified route, book a ticket, and travel with your ASR Universal Travel ID.";
+    $(".hero-content [data-page='journey']").innerHTML = `${LABELS_EN["Plan your journey"]} <span>→</span>`;
+    $("#journey-form button[type='submit']").innerHTML = `${LABELS_EN["Search routes"]} <span>→</span>`;
+  }
+  $$(".field-label").forEach((element) => {
+    if (!element.dataset.english) element.dataset.english = element.textContent;
+    element.textContent = language === "te" ? LABELS_TE[element.dataset.english] || element.dataset.english : element.dataset.english;
+  });
+  const currentPage = $(".page-view.active");
+  if (currentPage) {
+    const pageName = currentPage.id.replace("page-", "");
+    const labels = {
+      overview: "Overview", journey: "Plan a journey", tickets: "My tickets",
+      utid: "Universal Travel ID", passes: "Bus passes", voice: "Voice assistant",
+      conductor: "Conductor portal", admin: "Administrator portal", help: "Help & accessibility"
+    };
+    $("#current-section").textContent = translate(labels[pageName] || labels.overview);
+  }
+}
+
+function loadRoutes() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(ROUTES_KEY) || "[]");
+    if (!Array.isArray(stored)) throw new Error("Saved route data is not a list.");
+    routes = stored.filter((route) =>
+      route && MANDALS.includes(route.fromMandal) && MANDALS.includes(route.toMandal) &&
+      typeof route.fromStop === "string" && typeof route.toStop === "string" &&
+      typeof route.bus === "string" && Number.isFinite(Number(route.fare))
+    );
+  } catch (error) {
+    routes = [];
+    toast(`Could not load saved route data: ${error.message}`, true);
+  }
+}
+
+function saveRoutes() {
+  try {
+    localStorage.setItem(ROUTES_KEY, JSON.stringify(routes));
+  } catch (error) {
+    toast(`Could not save route data: ${error.message}`, true);
+    throw error;
+  }
+}
+
+function getDatabase() {
+  if (!("indexedDB" in window)) return Promise.reject(new Error("IndexedDB is not available in this browser."));
+  if (!dbPromise) {
+    dbPromise = new Promise((resolve, reject) => {
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      request.onupgradeneeded = () => {
+        const database = request.result;
+        if (!database.objectStoreNames.contains(TICKET_STORE)) {
+          const store = database.createObjectStore(TICKET_STORE, { keyPath: "id" });
+          store.createIndex("createdAt", "createdAt");
+        }
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error("Could not open offline ticket storage."));
+      request.onblocked = () => reject(new Error("Offline ticket storage is blocked by another tab."));
+    });
+  }
+  return dbPromise;
+}
+
+async function loadTickets() {
+  try {
+    const database = await getDatabase();
+    tickets = await new Promise((resolve, reject) => {
+      const request = database.transaction(TICKET_STORE, "readonly").objectStore(TICKET_STORE).getAll();
+      request.onsuccess = () => resolve(request.result || []);
+      request.onerror = () => reject(request.error || new Error("Could not read offline tickets."));
+    });
+  } catch (error) {
+    tickets = [];
+    toast(`Offline tickets are unavailable: ${error.message}`, true);
+  }
+  renderTickets();
+}
+
+async function storeTicket(ticket) {
+  const database = await getDatabase();
+  await new Promise((resolve, reject) => {
+    const transaction = database.transaction(TICKET_STORE, "readwrite");
+    transaction.objectStore(TICKET_STORE).put(ticket);
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error || new Error("Could not save the ticket."));
+    transaction.onabort = () => reject(transaction.error || new Error("Ticket storage was interrupted."));
+  });
+  tickets.unshift(ticket);
+  renderTickets();
+}
+
+function initMandalOptions() {
+  const selects = ["from-mandal", "to-mandal", "admin-from-mandal", "admin-to-mandal"];
+  selects.forEach((id) => {
+    const select = $(`#${id}`);
+    select.replaceChildren();
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Select mandal";
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    select.appendChild(placeholder);
+    MANDALS.forEach((mandal) => {
+      const option = document.createElement("option");
+      option.value = mandal;
+      option.textContent = mandal;
+      select.appendChild(option);
+    });
+  });
+  $("#mandal-list").replaceChildren(...MANDALS.map((mandal) => {
+    const chip = document.createElement("span");
+    chip.className = `mandal-chip${mandal === "Paderu" ? " hq-chip" : ""}`;
+    chip.textContent = mandal === "Paderu" ? `${mandal} · HQ` : mandal;
+    return chip;
+  }));
+}
+
+function updateConnectionStatus() {
+  const isOnline = navigator.onLine;
+  $("#connection-pill").classList.toggle("offline", !isOnline);
+  $("#connection-label").textContent = isOnline ? "Online" : "Offline";
+  $("#conductor-online-label").textContent = isOnline ? "ONLINE" : "OFFLINE";
+  if (isOnline) {
+    const queued = tickets.filter((ticket) => ticket.syncStatus === "pending").length;
+    if (queued) $("#ticket-sync-status").textContent = `${queued} ticket${queued === 1 ? "" : "s"} queued — server sync is not configured`;
+  } else {
+    $("#ticket-sync-status").textContent = "Saved offline on this device";
+  }
+}
+
+function makeRouteKey(route) {
+  return `${route.fromMandal}|${route.fromStop}|${route.toMandal}|${route.toStop}`.toLocaleLowerCase();
+}
+
+function findMatchingRoutes(fromMandal, fromStop, toMandal, toStop) {
+  const key = `${fromMandal}|${fromStop.trim()}|${toMandal}|${toStop.trim()}`.toLocaleLowerCase();
+  return routes.filter((route) => makeRouteKey(route) === key);
+}
+
+function renderRouteResults(matching, query = null) {
+  const container = $("#route-results");
+  $("#results-count").textContent = `${matching.length} ${matching.length === 1 ? "route" : "routes"}`;
+  if (!matching.length) {
+    const headline = query ? "No verified route found" : "Ready when your district is";
+    const copy = query
+      ? "No published service matches those exact stops. Check the names or ask an administrator to verify and publish the route."
+      : "Once verified route information is published, matching services will appear here. No sample or unverified schedules are displayed.";
+    container.innerHTML = `<div class="empty-state"><div class="empty-illustration"><span>⌁</span><i></i><i></i><i></i></div><h3>${headline}</h3><p>${copy}</p><button class="text-button" data-mode="admin">Administrator: add verified routes <span>→</span></button></div>`;
+    return;
+  }
+  container.replaceChildren(...matching.map((route) => {
+    const card = document.createElement("article");
+    card.className = "route-card";
+    const schedule = route.departure ? ` · Departs ${route.departure}` : "";
+    const duration = route.duration ? ` · ${route.duration} min` : "";
+    card.innerHTML = `<div class="route-card-main"><span class="route-card-icon">▰</span><div><h3>${escapeHtml(route.fromStop)} <span aria-hidden="true">→</span> ${escapeHtml(route.toStop)}</h3><p>${escapeHtml(route.fromMandal)} to ${escapeHtml(route.toMandal)} · ${escapeHtml(route.bus)}${escapeHtml(schedule)}${escapeHtml(duration)}</p></div></div><div class="route-card-meta"><span class="route-meta"><small>FARE</small><strong class="route-fare">${formatFare(route.fare)}</strong></span><button class="button button-primary book-route">Book ticket <span>→</span></button></div>`;
+    $(".book-route", card).addEventListener("click", () => issueTicket(route, getPassengerName(), $("#booking-payment").value));
+    return card;
+  }));
+}
+
+function formatFare(amount) {
+  return `₹${Number(amount).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+}
+
+function getPassengerName() {
+  try {
+    const profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+    return profile && typeof profile.name === "string" ? profile.name : "Guest passenger";
+  } catch (error) {
+    toast(`Could not read passenger profile: ${error.message}`, true);
+    return "Guest passenger";
+  }
+}
+
+function generateTicketNumber() {
+  const now = new Date();
+  const date = `${String(now.getFullYear()).slice(-2)}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
+  const random = Array.from(crypto.getRandomValues(new Uint8Array(4)), (value) => (value % 36).toString(36)).join("").toUpperCase();
+  const number = `ASR${date}-${random}`;
+  if (tickets.some((ticket) => ticket.id === number)) return generateTicketNumber();
+  return number;
+}
+
+async function issueTicket(route, passenger, payment) {
+  const ticket = {
+    id: generateTicketNumber(),
+    routeId: route.id,
+    fromMandal: route.fromMandal,
+    fromStop: route.fromStop,
+    toMandal: route.toMandal,
+    toStop: route.toStop,
+    bus: route.bus,
+    fare: Number(route.fare),
+    departure: route.departure || "",
+    duration: route.duration || "",
+    passenger: passenger || "Guest passenger",
+    payment: payment || "Cash",
+    createdAt: new Date().toISOString(),
+    syncStatus: navigator.onLine ? "pending" : "pending"
+  };
+  try {
+    await storeTicket(ticket);
+    showTicket(ticket);
+    toast(navigator.onLine ? "Ticket saved on this device. Server sync is not configured." : "Offline ticket saved on this device.");
+  } catch (error) {
+    toast(`Ticket was not issued: ${error.message}`, true);
+  }
+}
+
+function showTicket(ticket) {
+  $("#modal-title").textContent = "Ticket created";
+  $("#ticket-sync-status").textContent = navigator.onLine
+    ? "Saved on this device · server sync not configured"
+    : "Saved offline on this device";
+  $("#modal-route").innerHTML = `<div>${escapeHtml(ticket.fromStop)} · ${escapeHtml(ticket.fromMandal)}</div><div>${escapeHtml(ticket.toStop)} · ${escapeHtml(ticket.toMandal)}</div>`;
+  $("#modal-ticket-number").textContent = ticket.id;
+  $("#modal-payment").textContent = ticket.payment;
+  $("#modal-fare").textContent = formatFare(ticket.fare);
+  $("#modal-service").textContent = ticket.bus;
+  $("#modal-qr").innerHTML = makeQrSvg(ticket.id);
+  $("#ticket-modal").hidden = false;
+  $("#modal-close").focus();
+}
+
+function closeTicketModal() {
+  $("#ticket-modal").hidden = true;
+}
+
+function renderTickets() {
+  const count = tickets.length;
+  $("#ticket-count").textContent = count > 9 ? "9+" : String(count);
+  $("#ticket-total").textContent = `${count} ${count === 1 ? "ticket" : "tickets"}`;
+  const now = new Date();
+  const todayCount = tickets.filter((ticket) => {
+    const created = new Date(ticket.createdAt);
+    return created.getFullYear() === now.getFullYear() &&
+      created.getMonth() === now.getMonth() &&
+      created.getDate() === now.getDate();
+  }).length;
+  $("#collection-total").textContent = String(todayCount);
+  const container = $("#tickets-list");
+  if (!count) {
+    container.innerHTML = `<div class="empty-state ticket-empty"><div class="empty-illustration"><span>▤</span><i></i><i></i><i></i></div><h3>No tickets yet</h3><p>Your district journey tickets will appear here after you book a verified route or a conductor issues one.</p><button class="text-button" data-page="journey">Find a verified route <span>→</span></button></div>`;
+    return;
+  }
+  container.replaceChildren(...tickets.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((ticket) => {
+    const card = document.createElement("article");
+    card.className = "ticket-list-card";
+    const date = new Date(ticket.createdAt);
+    const dateLabel = Number.isNaN(date.getTime()) ? "Date unavailable" : date.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+    card.innerHTML = `<div class="ticket-list-route"><span class="route-card-icon">▰</span><div><h3>${escapeHtml(ticket.fromStop)} <span aria-hidden="true">→</span> ${escapeHtml(ticket.toStop)}</h3><p>${escapeHtml(ticket.fromMandal)} to ${escapeHtml(ticket.toMandal)} · ${escapeHtml(dateLabel)}</p><div class="ticket-list-number">${escapeHtml(ticket.id)} · ${escapeHtml(ticket.payment)}</div></div></div><div class="ticket-list-side"><strong>${formatFare(ticket.fare)}</strong><span class="sync-tag queued">Saved locally</span><button class="view-ticket">View QR ticket</button></div>`;
+    $(".view-ticket", card).addEventListener("click", () => showTicket(ticket));
+    return card;
+  }));
+}
+
+function refreshConductorOptions() {
+  const select = $("#conductor-route");
+  const button = $("#issue-ticket-button");
+  select.replaceChildren();
+  if (!routes.length) {
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = "No verified routes available";
+    select.appendChild(option);
+    button.disabled = true;
+    return;
+  }
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Select verified route";
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  select.appendChild(placeholder);
+  routes.forEach((route) => {
+    const option = document.createElement("option");
+    option.value = route.id;
+    option.textContent = `${route.fromStop} (${route.fromMandal}) → ${route.toStop} (${route.toMandal}) · ${formatFare(route.fare)}`;
+    select.appendChild(option);
+  });
+  button.disabled = false;
+}
+
+function renderAdminRoutes() {
+  const list = $("#admin-route-list");
+  $("#admin-route-count").textContent = String(routes.length);
+  $("#admin-routes-count-label").textContent = `${routes.length} ${routes.length === 1 ? "route" : "routes"}`;
+  if (!routes.length) {
+    list.innerHTML = '<div class="admin-empty">No routes published. Add only services that have been verified by the district administrator.</div>';
+  } else {
+    list.replaceChildren(...routes.map((route) => {
+      const row = document.createElement("div");
+      row.className = "admin-route-row";
+      const schedule = route.departure ? ` · ${route.departure}` : "";
+      const duration = route.duration ? ` · ${route.duration} min` : "";
+      row.innerHTML = `<div><strong>${escapeHtml(route.fromStop)} (${escapeHtml(route.fromMandal)}) → ${escapeHtml(route.toStop)} (${escapeHtml(route.toMandal)})</strong><small>${escapeHtml(route.bus)} · ${formatFare(route.fare)}${escapeHtml(schedule)}${escapeHtml(duration)}</small></div><button class="delete-route" type="button">Remove</button>`;
+      $(".delete-route", row).addEventListener("click", () => removeRoute(route.id));
+      return row;
+    }));
+  }
+  $("#route-summary").textContent = routes.length
+    ? `${routes.length} verified ${routes.length === 1 ? "route is" : "routes are"} published in this browser.`
+    : "No routes have been published yet.";
+}
+
+function removeRoute(routeId) {
+  const route = routes.find((entry) => entry.id === routeId);
+  if (!route) return;
+  routes = routes.filter((entry) => entry.id !== routeId);
+  try {
+    saveRoutes();
+    renderAdminRoutes();
+    refreshConductorOptions();
+    toast("Route removed from this browser.");
+  } catch (error) {
+    routes.push(route);
+    renderAdminRoutes();
+  }
+}
+
+function createRoute(event) {
+  event.preventDefault();
+  const fromMandal = $("#admin-from-mandal").value;
+  const toMandal = $("#admin-to-mandal").value;
+  const fromStop = $("#admin-from-stop").value.trim();
+  const toStop = $("#admin-to-stop").value.trim();
+  const bus = $("#admin-bus").value.trim();
+  const fare = Number($("#admin-fare").value);
+  const departure = $("#admin-departure").value;
+  const durationValue = $("#admin-duration").value;
+  if (!MANDALS.includes(fromMandal) || !MANDALS.includes(toMandal)) {
+    toast("Select both mandals from the ASR District list.", true);
+    return;
+  }
+  if (!fromStop || !toStop || !bus || !Number.isFinite(fare) || fare < 0) {
+    toast("Enter verified stops, service reference and a valid fare.", true);
+    return;
+  }
+  const route = {
+    id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    fromMandal, fromStop, toMandal, toStop, bus, fare,
+    departure,
+    duration: durationValue ? Number(durationValue) : ""
+  };
+  if (route.duration && (!Number.isInteger(route.duration) || route.duration < 1)) {
+    toast("Duration must be a positive whole number of minutes.", true);
+    return;
+  }
+  routes.push(route);
+  try {
+    saveRoutes();
+    $("#route-form").reset();
+    initMandalOptions();
+    renderAdminRoutes();
+    refreshConductorOptions();
+    toast("Verified route published to this browser.");
+  } catch (error) {
+    routes = routes.filter((entry) => entry.id !== route.id);
+    renderAdminRoutes();
+  }
+}
+
+function setPassengerProfile(event) {
+  event.preventDefault();
+  const name = $("#passenger-name").value.trim();
+  if (!name) {
+    toast("Enter a passenger name to create a local profile.", true);
+    return;
+  }
+  const profile = { name, language: $("#passenger-language").value, createdAt: new Date().toISOString() };
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    $("#utid-display-name").textContent = name;
+    $("#utid-display-number").textContent = "Local demo profile · ID issuance not configured";
+    $(".profile-name").textContent = name;
+    $(".profile-avatar").textContent = name.slice(0, 1).toUpperCase();
+    toast("Local passenger profile saved. Official UTID issuance is not configured.");
+  } catch (error) {
+    toast(`Could not save passenger profile: ${error.message}`, true);
+  }
+}
+
+function restorePassengerProfile() {
+  try {
+    const profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+    if (!profile || typeof profile.name !== "string") return;
+    $("#utid-display-name").textContent = profile.name;
+    $("#utid-display-number").textContent = "Local demo profile · ID issuance not configured";
+    $("#passenger-name").value = profile.name;
+    $("#passenger-language").value = profile.language || "Telugu";
+    $(".profile-name").textContent = profile.name;
+    $(".profile-avatar").textContent = profile.name.slice(0, 1).toUpperCase();
+  } catch (error) {
+    toast(`Could not restore passenger profile: ${error.message}`, true);
+  }
+}
+
+function encodeQrData(text) {
+  const bytes = Array.from(new TextEncoder().encode(text));
+  if (bytes.length > 17) throw new Error("Ticket reference is too long for the local QR generator.");
+  const bits = [];
+  const append = (value, length) => {
+    for (let bit = length - 1; bit >= 0; bit--) bits.push((value >>> bit) & 1);
+  };
+  append(4, 4);
+  append(bytes.length, 8);
+  bytes.forEach((byte) => append(byte, 8));
+  for (let count = 0; count < Math.min(4, 152 - bits.length); count++) bits.push(0);
+  while (bits.length % 8) bits.push(0);
+  const data = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    data.push(bits.slice(i, i + 8).reduce((value, bit) => (value << 1) | bit, 0));
+  }
+  let pad = 0;
+  while (data.length < 19) {
+    data.push(pad++ % 2 === 0 ? 0xEC : 0x11);
+  }
+  return data;
+}
+
+function gfMultiply(x, y) {
+  let result = 0;
+  for (let i = 7; i >= 0; i--) {
+    result = (result << 1) ^ ((result >>> 7) * 0x11D);
+    result ^= ((y >>> i) & 1) * x;
+  }
+  return result;
+}
+
+function createQrCodewords(data) {
+  let generator = [1];
+  let root = 1;
+  for (let i = 0; i < 7; i++) {
+    const next = new Array(generator.length + 1).fill(0);
+    generator.forEach((coefficient, index) => {
+      next[index] ^= coefficient;
+      next[index + 1] ^= gfMultiply(coefficient, root);
+    });
+    generator = next;
+    root = gfMultiply(root, 2);
+  }
+  const remainder = data.concat(new Array(7).fill(0));
+  for (let i = 0; i < data.length; i++) {
+    const factor = remainder[i];
+    if (factor !== 0) generator.forEach((coefficient, index) => {
+      remainder[i + index] ^= gfMultiply(coefficient, factor);
+    });
+  }
+  return data.concat(remainder.slice(data.length));
+}
+
+function makeQrSvg(text) {
+  const size = 21;
+  const matrix = Array.from({ length: size }, () => new Array(size).fill(null));
+  const setFunction = (x, y, value) => {
+    if (x >= 0 && x < size && y >= 0 && y < size) matrix[y][x] = value;
+  };
+  const finder = (left, top) => {
+    for (let dy = -1; dy <= 7; dy++) {
+      for (let dx = -1; dx <= 7; dx++) {
+        const x = left + dx;
+        const y = top + dy;
+        const inside = dx >= 0 && dx <= 6 && dy >= 0 && dy <= 6;
+        const dark = inside && (dx === 0 || dx === 6 || dy === 0 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4));
+        setFunction(x, y, dark);
+      }
+    }
+  };
+  finder(0, 0);
+  finder(size - 7, 0);
+  finder(0, size - 7);
+  for (let i = 8; i < size - 8; i++) {
+    setFunction(i, 6, i % 2 === 0);
+    setFunction(6, i, i % 2 === 0);
+  }
+  const formatCoordinates = [];
+  for (let i = 0; i <= 5; i++) formatCoordinates.push([8, i]);
+  formatCoordinates.push([8, 7], [8, 8], [7, 8]);
+  for (let i = 9; i < 15; i++) formatCoordinates.push([14 - i, 8]);
+  for (let i = 0; i < 8; i++) formatCoordinates.push([size - 1 - i, 8]);
+  for (let i = 8; i < 15; i++) formatCoordinates.push([8, size - 15 + i]);
+  formatCoordinates.forEach(([x, y]) => setFunction(x, y, false));
+  setFunction(8, size - 8, true);
+
+  const codewords = createQrCodewords(encodeQrData(text));
+  const dataBits = [];
+  codewords.forEach((word) => {
+    for (let bit = 7; bit >= 0; bit--) dataBits.push((word >>> bit) & 1);
+  });
+  let bitIndex = 0;
+  let upward = true;
+  for (let right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let vertical = 0; vertical < size; vertical++) {
+      const y = upward ? size - 1 - vertical : vertical;
+      for (let offset = 0; offset < 2; offset++) {
+        const x = right - offset;
+        if (matrix[y][x] !== null) continue;
+        const value = bitIndex < dataBits.length ? dataBits[bitIndex++] : 0;
+        matrix[y][x] = Boolean(value ^ ((x + y) % 2 === 0 ? 1 : 0));
+      }
+    }
+    upward = !upward;
+  }
+  const formatData = (1 << 3) | 0;
+  let formatRemainder = formatData << 10;
+  for (let i = 14; i >= 10; i--) {
+    if (((formatRemainder >>> i) & 1) !== 0) formatRemainder ^= 0x537 << (i - 10);
+  }
+  const formatBits = ((formatData << 10) | formatRemainder) ^ 0x5412;
+  formatCoordinates.forEach(([x, y], index) => setFunction(x, y, ((formatBits >>> index) & 1) !== 0));
+  const quiet = 4;
+  const cells = [];
+  matrix.forEach((row, y) => row.forEach((dark, x) => {
+    if (dark) cells.push(`<rect x="${x + quiet}" y="${y + quiet}" width="1" height="1"/>`);
+  }));
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" role="img" aria-label="QR ticket reference ${escapeHtml(text)}"><rect width="29" height="29" fill="#fff"/>${cells.join("")}</svg>`;
+}
+
+function handleJourneySearch(event) {
+  event.preventDefault();
+  const fromMandal = $("#from-mandal").value;
+  const fromStop = $("#from-stop").value.trim();
+  const toMandal = $("#to-mandal").value;
+  const toStop = $("#to-stop").value.trim();
+  if (!fromMandal || !toMandal || !fromStop || !toStop) {
+    toast("Select both mandals and enter both stop names.", true);
+    return;
+  }
+  renderRouteResults(findMatchingRoutes(fromMandal, fromStop, toMandal, toStop), { fromMandal, fromStop, toMandal, toStop });
+}
+
+function handleConductorTicket(event) {
+  event.preventDefault();
+  const route = routes.find((entry) => entry.id === $("#conductor-route").value);
+  if (!route) {
+    toast("Select a published verified route first.", true);
+    return;
+  }
+  const passenger = $("#conductor-passenger").value.trim() || "Guest passenger";
+  issueTicket(route, passenger, $("#conductor-payment").value);
+}
+
+function responseForVoice(text) {
+  const lowered = text.toLocaleLowerCase();
+  if (lowered.includes("ticket") || lowered.includes("టికెట్")) {
+    setPage("tickets");
+    return "Opening your tickets. A conductor can also assist with guest ticketing.";
+  }
+  if (lowered.includes("id") || lowered.includes("travel id") || lowered.includes("గుర్తింపు")) {
+    setPage("utid");
+    return "Opening Universal Travel ID. Aadhaar and smartphone ownership are not required.";
+  }
+  if (lowered.includes("pass") || lowered.includes("పాస్")) {
+    setPage("passes");
+    return "Opening bus pass guidance. Benefits are applied only after eligibility is verified.";
+  }
+  if (lowered.includes("route") || lowered.includes("journey") || lowered.includes("మార్గ") || lowered.includes("ప్రయాణ")) {
+    setPage("journey");
+    return routes.length
+      ? "Opening journey planner. Only administrator-published verified routes are shown."
+      : "Opening journey planner. No verified routes have been published yet.";
+  }
+  return "I can help you plan a journey, find your tickets, learn about a travel ID, or get bus pass guidance.";
+}
+
+function say(text) {
+  $("#voice-caption").textContent = text;
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = activeLanguage === "te" ? "te-IN" : "en-IN";
+  window.speechSynthesis.speak(utterance);
+}
+
+function startVoice() {
+  if (!navigator.onLine) {
+    $("#voice-status").textContent = "Offline guidance";
+    say("Voice recognition needs an online browser service. You can use the prompts on this page to open journey planning, tickets, travel ID, or bus pass guidance.");
+    toast("Offline voice fallback is active. Use the on-screen prompts for guidance.");
+    return;
+  }
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    $("#voice-status").textContent = "Voice input not available";
+    say("Voice input is not supported in this browser. Try one of the on-screen prompts.");
+    toast("This browser does not support speech recognition.", true);
+    return;
+  }
+  if (recognition) recognition.abort();
+  recognition = new SpeechRecognition();
+  recognition.lang = activeLanguage === "te" ? "te-IN" : "en-IN";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  recognition.onstart = () => {
+    $("#voice-status").textContent = "Listening…";
+    $(".voice-card").classList.add("listening");
+  };
+  recognition.onerror = (event) => {
+    $("#voice-status").textContent = "Assistant is ready";
+    $(".voice-card").classList.remove("listening");
+    toast(`Voice input could not start: ${event.error}.`, true);
+  };
+  recognition.onend = () => {
+    $(".voice-card").classList.remove("listening");
+    if ($("#voice-status").textContent === "Listening…") $("#voice-status").textContent = "Your assistant is ready";
+  };
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    $("#voice-status").textContent = transcript;
+    say(responseForVoice(transcript));
+  };
+  recognition.start();
+}
+
+function stopVoice() {
+  if (recognition) recognition.stop();
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  $(".voice-card").classList.remove("listening");
+  $("#voice-status").textContent = "Your assistant is ready";
+}
+
+function wireApp() {
+  document.addEventListener("click", (event) => {
+    const pageControl = event.target.closest("[data-page]");
+    if (pageControl) {
+      event.preventDefault();
+      setPage(pageControl.dataset.page);
+    }
+    const modeControl = event.target.closest("[data-mode]");
+    if (modeControl) {
+      event.preventDefault();
+      setMode(modeControl.dataset.mode);
+    }
+  });
+  $("#mobile-menu").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
+  $("#journey-form").addEventListener("submit", handleJourneySearch);
+  $("#route-form").addEventListener("submit", createRoute);
+  $("#utid-form").addEventListener("submit", setPassengerProfile);
+  $("#conductor-form").addEventListener("submit", handleConductorTicket);
+  $("#language-toggle").addEventListener("click", () => setLanguage(activeLanguage === "en" ? "te" : "en"));
+  $("#mic-button").addEventListener("click", startVoice);
+  $("#stop-voice").addEventListener("click", stopVoice);
+  $$(".prompt-chip").forEach((button) => button.addEventListener("click", () => {
+    $("#voice-status").textContent = button.dataset.prompt;
+    say(responseForVoice(button.dataset.prompt));
+  }));
+  $("#modal-close").addEventListener("click", closeTicketModal);
+  $("#modal-done").addEventListener("click", closeTicketModal);
+  $("#ticket-modal").addEventListener("click", (event) => {
+    if (event.target === $("#ticket-modal")) closeTicketModal();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeTicketModal();
+  });
+  window.addEventListener("online", updateConnectionStatus);
+  window.addEventListener("offline", updateConnectionStatus);
+  $("#profile-button").addEventListener("click", () => setPage("utid"));
+  $("#theme-toggle").addEventListener("click", () => {
+    const dark = document.body.classList.toggle("dark-mode");
+    $("#theme-toggle").setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+    try {
+      localStorage.setItem("asr-utid-theme", dark ? "dark" : "light");
+    } catch (error) {
+      toast(`Could not save theme preference: ${error.message}`, true);
+    }
+  });
+  try {
+    const savedTheme = localStorage.getItem("asr-utid-theme");
+    if (savedTheme === "dark") document.body.classList.add("dark-mode");
+    $("#theme-toggle").setAttribute("aria-label", savedTheme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+  } catch (error) {
+    toast(`Could not load theme preference: ${error.message}`, true);
+  }
+}
+
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch((error) => {
+      toast(`Offline app shell could not be enabled: ${error.message}`, true);
+    });
+  });
+}
+
+async function init() {
+  initMandalOptions();
+  loadRoutes();
+  renderAdminRoutes();
+  refreshConductorOptions();
+  restorePassengerProfile();
+  updateConnectionStatus();
+  wireApp();
+  registerServiceWorker();
+  renderRouteResults([]);
+  await loadTickets();
+  if (!("crypto" in window) || !crypto.getRandomValues) {
+    $("#issue-ticket-button").disabled = true;
+    toast("Secure random IDs are not available. Ticket issue is disabled.", true);
+  }
+}
+
+init();
