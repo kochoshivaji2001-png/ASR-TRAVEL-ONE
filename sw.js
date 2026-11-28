@@ -1,7 +1,7 @@
 "use strict";
 
-const CACHE_NAME = "asr-utid-shell-v1";
-const APP_SHELL = ["./", "./index.html", "./styling.css", "./script.js", "./manifest.json", "./icon.svg"];
+const CACHE_NAME = "asr-utid-shell-v7";
+const APP_SHELL = ["./", "./index.html", "./styling.css", "./i18n.js", "./script.js", "./manifest.json", "./icon.svg", "./brand-mark.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));

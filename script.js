@@ -1,5 +1,6 @@
 "use strict";
 
+const MANDAL_NAMES_TE = { "Ananthagiri": "అనంతగిరి", "Araku Valley": "అరకులోయ", "Chintapalle": "చింతపల్లి", "Dumbriguda": "డుంబ్రిగూడ", "G. Madugula": "జి. మాడుగుల", "Gudem Kotha Veedhi": "గూడెం కొత్తవీధి", "Hukumpeta": "హుకుంపేట", "Koyyuru": "కొయ్యూరు", "Munchingi Puttu": "ముంచింగిపుట్టు", "Paderu": "పాడేరు", "Peda Bayalu": "పెదబయలు" };
 const MANDALS = [
   "Ananthagiri", "Araku Valley", "Chintapalle", "Dumbriguda", "G. Madugula",
   "Gudem Kotha Veedhi", "Hukumpeta", "Koyyuru", "Munchingi Puttu", "Paderu", "Peda Bayalu"
@@ -11,14 +12,8 @@ const DB_NAME = "asr-utid-offline";
 const DB_VERSION = 1;
 const TICKET_STORE = "tickets";
 const LANGUAGE_OPTIONS = [
-  ["en", "English", "English"], ["as", "অসমীয়া", "Assamese"], ["bn", "বাংলা", "Bengali"],
-  ["brx", "बड़ो", "Bodo"], ["doi", "डोगरी", "Dogri"], ["gu", "ગુજરાતી", "Gujarati"],
-  ["hi", "हिन्दी", "Hindi"], ["kn", "ಕನ್ನಡ", "Kannada"], ["ks", "کٲشُر", "Kashmiri"],
-  ["gom", "कोंकणी", "Konkani"], ["mai", "मैथिली", "Maithili"], ["ml", "മലയാളം", "Malayalam"],
-  ["mni", "মৈতৈলোন্", "Manipuri"], ["mr", "मराठी", "Marathi"], ["ne", "नेपाली", "Nepali"],
-  ["or", "ଓଡ଼ିଆ", "Odia"], ["pa", "ਪੰਜਾਬੀ", "Punjabi"], ["sa", "संस्कृतम्", "Sanskrit"],
-  ["sat", "ᱥᱟᱱᱛᱟᱲᱤ", "Santali"], ["sd", "سنڌي", "Sindhi"], ["ta", "தமிழ்", "Tamil"],
-  ["te", "తెలుగు", "Telugu"], ["ur", "اردو", "Urdu"]
+  ["en", "English", "English"], ["te", "తెలుగు", "Telugu"],
+  ["hi", "हिन्दी", "Hindi"], ["or", "ଓଡ଼ିଆ", "Odia"]
 ];
 const LABELS_EN = {
   Overview: "Overview",
@@ -27,7 +22,6 @@ const LABELS_EN = {
   "Universal Travel ID": "Universal Travel ID",
   "Bus passes": "Bus passes",
   "Voice assistant": "Voice assistant",
-  "One ID. Many journeys.": "One ID. Many journeys.",
   "Plan your journey": "Plan your journey",
   "Search routes": "Search routes",
   "Everything for your journey": "Everything for your journey",
@@ -44,7 +38,6 @@ const LABELS_TE = {
   "Universal Travel ID": "యూనివర్సల్ ట్రావెల్ ID",
   "Bus passes": "బస్ పాసులు",
   "Voice assistant": "వాయిస్ సహాయకుడు",
-  "One ID. Many journeys.": "ఒక ID. అనేక ప్రయాణాలు.",
   "Plan your journey": "మీ ప్రయాణాన్ని ప్లాన్ చేయండి",
   "Search routes": "మార్గాలను వెతకండి",
   "Everything for your journey": "మీ ప్రయాణానికి అన్నీ",
@@ -59,6 +52,61 @@ const LABELS_TE = {
   "DESTINATION VILLAGE OR STOP": "గమ్య గ్రామం లేదా స్టాప్",
   "VERIFIED ROUTE": "ధృవీకరించిన మార్గం",
   "FARE (₹)": "టికెట్ ధర (₹)"
+};
+
+const VOICE_LABELS = {
+  en: {
+    eyebrow: "HERE TO HELP",
+    title: "Talk to your <span>travel assistant</span>",
+    intro: "Ask about journeys, tickets, or Travel ID. Spoken replies need a matching voice on your device.",
+    ready: "Your assistant is ready",
+    caption: "Choose a prompt or tap the microphone to speak in English.",
+    start: "Start speaking",
+    stop: "Stop listening",
+    try: "TRY ASKING",
+    help: "How can I help?",
+    prompts: ["How do I plan a journey?", "How can I get a Travel ID?", "Show my tickets"],
+    offline: "Voice input needs an online browser service. You can still use the prompts on this page."
+  },
+  te: {
+    eyebrow: "సహాయం కోసం ఇక్కడ",
+    title: "మీ <span>ప్రయాణ సహాయకుడితో</span> మాట్లాడండి",
+    intro: "ప్రయాణం, టికెట్లు లేదా ట్రావెల్ ఐడీ గురించి అడగండి. మాట్లాడే సమాధానాలకు మీ పరికరంలో ఆ భాష వాయిస్ ఉండాలి.",
+    ready: "మీ ప్రయాణ సహాయకుడు సిద్ధంగా ఉన్నారు",
+    caption: "ఒక సూచనను ఎంచుకోండి లేదా మైక్రోఫోన్‌ను నొక్కి తెలుగులో మాట్లాడండి.",
+    start: "మాట్లాడటం ప్రారంభించండి",
+    stop: "వినడం ఆపండి",
+    try: "ఇలా అడగండి",
+    help: "నేను ఎలా సహాయం చేయగలను?",
+    prompts: ["ప్రయాణాన్ని ఎలా ప్లాన్ చేయాలి?", "ట్రావెల్ ఐడీ ఎలా పొందాలి?", "నా టికెట్లు చూపించండి"],
+    offline: "వాయిస్ ఇన్‌పుట్‌కు ఇంటర్నెట్ అవసరం. ఈ పేజీలోని సూచనలను మీరు ఉపయోగించవచ్చు."
+  },
+  hi: {
+    eyebrow: "यहाँ मदद के लिए",
+    title: "अपने <span>यात्रा सहायक</span> से बात करें",
+    intro: "यात्रा, टिकट या ट्रैवल आईडी के बारे में पूछें। बोलकर जवाब सुनने के लिए आपके डिवाइस में उस भाषा की आवाज़ होनी चाहिए।",
+    ready: "आपका यात्रा सहायक तैयार है",
+    caption: "कोई सुझाव चुनें या हिंदी में बोलने के लिए माइक्रोफ़ोन दबाएँ।",
+    start: "बोलना शुरू करें",
+    stop: "सुनना बंद करें",
+    try: "यह पूछें",
+    help: "मैं कैसे मदद करूँ?",
+    prompts: ["यात्रा की योजना कैसे बनाऊँ?", "ट्रैवल आईडी कैसे मिलेगी?", "मेरे टिकट दिखाएँ"],
+    offline: "वॉइस इनपुट के लिए इंटरनेट ज़रूरी है। आप इस पेज पर दिए सुझावों का उपयोग कर सकते हैं।"
+  },
+  or: {
+    eyebrow: "ସହାୟତା ପାଇଁ ଏଠାରେ",
+    title: "ଆପଣଙ୍କ <span>ଯାତ୍ରା ସହାୟକଙ୍କ ସହ</span> କଥା ହୁଅନ୍ତୁ",
+    intro: "ଯାତ୍ରା, ଟିକେଟ୍ କିମ୍ବା ଟ୍ରାଭେଲ୍ ଆଇଡି ବିଷୟରେ ପଚାରନ୍ତୁ। କଥା କହି ଉତ୍ତର ଶୁଣିବାକୁ ଆପଣଙ୍କ ଡିଭାଇସରେ ସେହି ଭାଷାର ଭଏସ୍ ଥିବା ଦରକାର।",
+    ready: "ଆପଣଙ୍କ ଯାତ୍ରା ସହାୟକ ପ୍ରସ୍ତୁତ",
+    caption: "ଏକ ପ୍ରଶ୍ନ ବାଛନ୍ତୁ କିମ୍ବା ଓଡ଼ିଆରେ କହିବାକୁ ମାଇକ୍ରୋଫୋନ୍ ଦବାନ୍ତୁ।",
+    start: "କହିବା ଆରମ୍ଭ କରନ୍ତୁ",
+    stop: "ଶୁଣିବା ବନ୍ଦ କରନ୍ତୁ",
+    try: "ଏହା ପଚାରନ୍ତୁ",
+    help: "ମୁଁ କିପରି ସାହାଯ୍ୟ କରିପାରିବି?",
+    prompts: ["ଯାତ୍ରା କିପରି ଯୋଜନା କରିବି?", "ଟ୍ରାଭେଲ୍ ଆଇଡି କିପରି ପାଇବି?", "ମୋ ଟିକେଟ୍ ଦେଖାନ୍ତୁ"],
+    offline: "ଭଏସ୍ ଇନପୁଟ୍ ପାଇଁ ଇଣ୍ଟରନେଟ୍ ଆବଶ୍ୟକ। ଏହି ପୃଷ୍ଠାରେ ଥିବା ପ୍ରଶ୍ନଗୁଡ଼ିକୁ ବ୍ୟବହାର କରିପାରିବେ।"
+  }
 };
 
 let routes = [];
@@ -106,7 +154,7 @@ function toast(message, error = false) {
   const region = $("#toast-region");
   const item = document.createElement("div");
   item.className = `toast${error ? " error" : ""}`;
-  item.textContent = message;
+  item.textContent = translatePhrase(message, activeLanguage);
   region.appendChild(item);
   window.setTimeout(() => item.remove(), 3800);
 }
@@ -118,10 +166,11 @@ function setPage(name) {
   $$(".nav-link").forEach((link) => link.classList.toggle("active", link.dataset.page === name));
   const titles = {
     overview: "Overview", journey: "Plan a journey", tickets: "My tickets",
-    utid: "Universal Travel ID", passes: "Bus passes", voice: "Voice assistant",
+    login: "Sign in", utid: "Universal Travel ID", passes: "Bus passes", voice: "Voice assistant",
     conductor: "Conductor portal", admin: "Administrator portal", help: "Help & accessibility"
   };
   $("#current-section").textContent = translate(titles[name] || titles.overview);
+  translatePortal();
   $("#sidebar").classList.remove("open");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -132,10 +181,7 @@ function setMode(mode) {
   if (mode === "conductor") refreshConductorOptions();
 }
 
-function translate(label) {
-  const dictionary = activeLanguage === "te" ? LABELS_TE : LABELS_EN;
-  return dictionary[label] || label;
-}
+function translate(label) { return translatePhrase(label, activeLanguage); }
 
 function buildLanguageMenu() {
   const container = $("#language-options");
@@ -156,85 +202,42 @@ function buildLanguageMenu() {
   }));
 }
 
+function applyVoiceTranslations(language) {
+  const labels = VOICE_LABELS[language] || VOICE_LABELS.en;
+  $("#page-voice .eyebrow").textContent = labels.eyebrow;
+  $("#page-voice h1").innerHTML = labels.title;
+  $("#page-voice .page-intro > p:last-child").textContent = labels.intro;
+  $("#voice-status").textContent = labels.ready;
+  $("#voice-caption").textContent = labels.caption;
+  $("#mic-button").innerHTML = `<span class="mic-symbol">●</span>${labels.start}`;
+  $("#stop-voice").textContent = labels.stop;
+  $(".voice-help .eyebrow").textContent = labels.try;
+  $(".voice-help h2").textContent = labels.help;
+  $$(".prompt-chip").forEach((button, index) => {
+    button.textContent = labels.prompts[index] || button.textContent;
+  });
+  $(".voice-support p").textContent = labels.offline;
+}
+
 function setLanguage(language) {
   if (!LANGUAGE_OPTIONS.some(([code]) => code === language)) language = "en";
   activeLanguage = language;
   document.documentElement.lang = language;
   const selected = LANGUAGE_OPTIONS.find(([code]) => code === language);
   $("#language-current").textContent = selected ? selected[1] : "English";
-  $$(".language-option").forEach((option) => {
-    const isActive = option.dataset.language === language;
-    option.classList.toggle("active", isActive);
-    option.setAttribute("aria-selected", isActive ? "true" : "false");
+  $(".language-option").forEach((option) => {
+    const active = option.dataset.language === language;
+    option.classList.toggle("active", active);
+    option.setAttribute("aria-selected", active ? "true" : "false");
   });
-  try {
-    localStorage.setItem("asr-utid-language", language);
-  } catch (error) {
-    toast(`Could not save language preference: ${error.message}`, true);
-  }
-  const navLabels = {
-    overview: "Overview", journey: "Plan a journey", tickets: "My tickets",
-    utid: "Universal Travel ID", passes: "Bus passes", voice: "Voice assistant",
-    help: "Help & accessibility", admin: "Administrator portal", conductor: "Conductor portal"
-  };
-  $$(".nav-link, .portal-link, .help-link").forEach((element) => {
-    const key = element.dataset.page || element.dataset.mode;
-    const label = element.dataset.label || navLabels[key];
-    if (label) {
-      element.dataset.label = label;
-      const textNode = Array.from(element.childNodes).find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
-      if (textNode) {
-        const nativeLabels = NATIVE_NAV_LABELS[language] || NATIVE_NAV_LABELS.en;
-        const indexByKey = { overview: 0, journey: 1, tickets: 2, utid: 3, passes: 4, voice: 5, conductor: 6, admin: 7, help: 8 };
-        textNode.textContent = ` ${nativeLabels[indexByKey[key] ?? 0]}`;
-      }
-    }
-  });
-  if (language === "te") {
-    $("#page-overview h1").innerHTML = "ఒక ID. <span>అనేక ప్రయాణాలు.</span>";
-    $("#page-journey h1").innerHTML = "ప్రయాణాన్ని <span>ప్లాన్ చేయండి</span>";
-    $("#page-tickets h1").innerHTML = "నా <span>టికెట్లు</span>";
-    $("#page-utid h1").innerHTML = "యూనివర్సల్ ట్రావెల్ <span>ID</span>";
-    $("#page-passes h1").innerHTML = "బస్ <span>పాసులు</span>";
-    $("#page-voice h1").innerHTML = "మీ <span>ప్రయాణ సహాయకుడు</span>";
-    $("#page-conductor h1").innerHTML = "కండక్టర్ <span>పోర్టల్</span>";
-    $("#page-admin h1").innerHTML = "నిర్వాహక <span>పోర్టల్</span>";
-    $("#page-help h1").innerHTML = "సహాయం మరియు <span>అందుబాటు</span>";
-    $("#page-overview .welcome-copy").textContent = "అల్లూరి సీతారామరాజు జిల్లాలో ప్రయాణించడానికి సులభమైన మార్గం.";
-    $("#page-overview .hero-content p").textContent = "ధృవీకరించిన మార్గాన్ని కనుగొనండి, టికెట్ బుక్ చేయండి, మీ ASR యూనివర్సల్ ట్రావెల్ IDతో ప్రయాణించండి.";
-    $(".hero-content [data-page='journey']").innerHTML = `${LABELS_TE["Plan your journey"]} <span>→</span>`;
-    $("#journey-form button[type='submit']").innerHTML = `${LABELS_TE["Search routes"]} <span>→</span>`;
-  } else {
-    $("#page-overview h1").innerHTML = "One ID. <span>Many journeys.</span>";
-    $("#page-journey h1").innerHTML = "Plan a <span>journey</span>";
-    $("#page-tickets h1").innerHTML = "My <span>tickets</span>";
-    $("#page-utid h1").innerHTML = "Universal Travel <span>ID</span>";
-    $("#page-passes h1").innerHTML = "Bus <span>passes</span>";
-    $("#page-voice h1").innerHTML = "Talk to your <span>travel assistant</span>";
-    $("#page-conductor h1").innerHTML = "Conductor <span>portal</span>";
-    $("#page-admin h1").innerHTML = "Administrator <span>portal</span>";
-    $("#page-help h1").innerHTML = "Help & <span>accessibility</span>";
-    $("#page-overview .welcome-copy").textContent = "A simpler way to move around Alluri Sitharama Raju District.";
-    $("#page-overview .hero-content p").textContent = "Find a verified route, book a ticket, and travel with your ASR Universal Travel ID.";
-    $(".hero-content [data-page='journey']").innerHTML = `${LABELS_EN["Plan your journey"]} <span>→</span>`;
-    $("#journey-form button[type='submit']").innerHTML = `${LABELS_EN["Search routes"]} <span>→</span>`;
-  }
-  $$(".field-label").forEach((element) => {
-    if (!element.dataset.english) element.dataset.english = element.textContent;
-    element.textContent = language === "te" ? LABELS_TE[element.dataset.english] || element.dataset.english : element.dataset.english;
-  });
+  try { localStorage.setItem("asr-utid-language", language); } catch (error) {}
   const currentPage = $(".page-view.active");
-  if (currentPage) {
-    const pageName = currentPage.id.replace("page-", "");
-    const labels = {
-      overview: "Overview", journey: "Plan a journey", tickets: "My tickets",
-      utid: "Universal Travel ID", passes: "Bus passes", voice: "Voice assistant",
-      conductor: "Conductor portal", admin: "Administrator portal", help: "Help & accessibility"
-    };
-    const nativeLabels = NATIVE_NAV_LABELS[language] || NATIVE_NAV_LABELS.en;
-    const indexByKey = { overview: 0, journey: 1, tickets: 2, utid: 3, passes: 4, voice: 5, conductor: 6, admin: 7, help: 8 };
-    $("#current-section").textContent = nativeLabels[indexByKey[pageName] ?? 0];
-  }
+  const pageName = currentPage ? currentPage.id.replace("page-", "") : "overview";
+  const pageTitles = { overview:"Overview", login:"Sign in", journey:"Plan a journey", tickets:"My tickets", utid:"Universal Travel ID", passes:"Bus passes", voice:"Voice assistant", conductor:"Conductor portal", admin:"Administrator portal", help:"Help & accessibility" };
+  $("#current-section").textContent = translate(pageTitles[pageName] || "Overview");
+  document.title = translatePhrase("ASR YATRA ONE — Travel Made Simple", language);
+  applyVoiceTranslations(language);
+  translatePortal();
 }
 
 function loadRoutes() {
@@ -330,7 +333,7 @@ function initMandalOptions() {
   $("#mandal-list").replaceChildren(...MANDALS.map((mandal) => {
     const chip = document.createElement("span");
     chip.className = `mandal-chip${mandal === "Paderu" ? " hq-chip" : ""}`;
-    chip.textContent = mandal === "Paderu" ? `${mandal} · HQ` : mandal;
+    chip.innerHTML = `<span>${mandal === "Paderu" ? `${mandal} · HQ` : mandal}</span><small class="mandal-te" lang="te">${MANDAL_NAMES_TE[mandal]}</small>`;
     return chip;
   }));
 }
@@ -596,6 +599,7 @@ function setPassengerProfile(event) {
     savePassengerProfiles();
     renderSavedProfiles();
     renderActivePassengerProfile();
+    setLanguage(getProfileLanguageCode(profile));
     $("#passenger-name").value = "";
     toast("Passenger profile added on this device. Official UTID issuance is not configured.");
   } catch (error) {
@@ -639,7 +643,11 @@ function renderActivePassengerProfile() {
     ? "Local demo profile · ID issuance not configured"
     : "Register to get your ID";
   $(".profile-name").textContent = profile ? profile.name : "Passenger";
-  $(".profile-avatar").textContent = profile ? profile.name.slice(0, 1).toUpperCase() : "P";
+  if (profile) {
+    $(".profile-avatar").textContent = profile.name.slice(0, 1).toUpperCase();
+  } else {
+    $(".profile-avatar").innerHTML = '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20c.5-3.5 2.8-5.5 6.5-5.5s6 2 6.5 5.5"/></svg>';
+  }
   $(".utid-avatar").textContent = profile ? profile.name.slice(0, 1).toUpperCase() : "P";
   if (profile) $("#passenger-language").value = preferredLanguageValue(profile.language);
 }
@@ -648,8 +656,11 @@ function preferredLanguageValue(language) {
   const match = LANGUAGE_OPTIONS.find(([code, nativeName, englishName]) =>
     language === code || language === nativeName || language === englishName
   );
-  const telugu = LANGUAGE_OPTIONS.find(([code]) => code === "te");
-  return match ? match[1] : telugu[1];
+  return match ? match[0] : "te";
+}
+
+function getProfileLanguageCode(profile) {
+  return profile ? preferredLanguageValue(profile.language) : "en";
 }
 
 function activatePassengerProfile(profileId) {
@@ -659,6 +670,7 @@ function activatePassengerProfile(profileId) {
     savePassengerProfiles();
     renderSavedProfiles();
     renderActivePassengerProfile();
+    setLanguage(getProfileLanguageCode(passengerProfiles.find((profile) => profile.id === profileId)));
     toast(`Switched to ${getPassengerName()}.`);
   } catch (error) {
     toast(`Could not switch passenger profile: ${error.message}`, true);
@@ -678,6 +690,7 @@ function removePassengerProfile() {
     savePassengerProfiles();
     renderSavedProfiles();
     renderActivePassengerProfile();
+    setLanguage(getProfileLanguageCode(passengerProfiles.find((entry) => entry.id === activeProfileId)));
     toast(`Removed the local profile for ${profile.name}.`);
   } catch (error) {
     passengerProfiles = previousProfiles;
@@ -867,55 +880,146 @@ function handleConductorTicket(event) {
   issueTicket(route, passenger, $("#conductor-payment").value);
 }
 
+const VOICE_LOCALES = { en: "en-IN", te: "te-IN", hi: "hi-IN", or: "or-IN" };
+const VOICE_RESPONSES = {
+  en: {
+    tickets: "Opening your tickets. A conductor can also help you buy a ticket.",
+    id: "Opening Universal Travel ID. Aadhaar and a smartphone are not required.",
+    pass: "Opening bus pass information. Benefits apply only after eligibility is checked.",
+    routes: "Opening the journey planner. Only routes published by the district administrator are shown.",
+    noRoutes: "Opening the journey planner. No verified routes have been published yet.",
+    general: "I can help you plan a journey, find tickets, learn about Travel ID, or get bus pass information.",
+    offline: "Voice recognition needs an online browser service. You can use the buttons on this page for travel guidance.",
+    unsupported: "Voice input is not supported in this browser. You can use the buttons on this page for travel guidance."
+  },
+  te: {
+    tickets: "మీ టికెట్లను తెరుస్తున్నాను. టికెట్ కొనడానికి కండక్టర్ కూడా సహాయం చేయగలరు.",
+    id: "యూనివర్సల్ ట్రావెల్ ఐడీని తెరుస్తున్నాను. ఆధార్ లేదా స్మార్ట్‌ఫోన్ అవసరం లేదు.",
+    pass: "బస్ పాస్ సమాచారాన్ని తెరుస్తున్నాను. అర్హత నిర్ధారించిన తర్వాతే ప్రయోజనాలు వర్తిస్తాయి.",
+    routes: "ప్రయాణ ప్రణాళికను తెరుస్తున్నాను. జిల్లా నిర్వాహకుడు ప్రచురించిన మార్గాలనే చూపిస్తాము.",
+    noRoutes: "ప్రయాణ ప్రణాళికను తెరుస్తున్నాను. ఇంకా ధృవీకరించిన మార్గాలు ప్రచురించలేదు.",
+    general: "ప్రయాణం ప్లాన్ చేయడం, టికెట్లు చూడడం, ట్రావెల్ ఐడీ లేదా బస్ పాస్ గురించి నేను సహాయం చేయగలను.",
+    offline: "వాయిస్ గుర్తింపుకు ఇంటర్నెట్ అవసరం. ప్రయాణ సహాయం కోసం ఈ పేజీలోని బటన్లను ఉపయోగించండి.",
+    unsupported: "ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ అందుబాటులో లేదు. ఈ పేజీలోని బటన్లను ఉపయోగించండి."
+  },
+  hi: {
+    tickets: "आपके टिकट खोल रहा हूँ। टिकट खरीदने में कंडक्टर भी मदद कर सकते हैं।",
+    id: "यूनिवर्सल ट्रैवल आईडी खोल रहा हूँ। आधार या स्मार्टफोन ज़रूरी नहीं है।",
+    pass: "बस पास की जानकारी खोल रहा हूँ। लाभ पात्रता की जाँच के बाद ही मिलेंगे।",
+    routes: "यात्रा योजना खोल रहा हूँ। केवल जिला प्रशासक द्वारा प्रकाशित मार्ग दिखाए जाते हैं।",
+    noRoutes: "यात्रा योजना खोल रहा हूँ। अभी कोई सत्यापित मार्ग प्रकाशित नहीं है।",
+    general: "मैं यात्रा की योजना, टिकट, ट्रैवल आईडी या बस पास की जानकारी में मदद कर सकता हूँ।",
+    offline: "वॉइस पहचान के लिए इंटरनेट ज़रूरी है। यात्रा सहायता के लिए इस पेज के बटन इस्तेमाल करें।",
+    unsupported: "इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है। इस पेज के बटन इस्तेमाल करें।"
+  },
+  or: {
+    tickets: "ଆପଣଙ୍କ ଟିକେଟ୍ ଖୋଲୁଛି। ଟିକେଟ୍ କିଣିବାରେ କଣ୍ଡକ୍ଟର ମଧ୍ୟ ସାହାଯ୍ୟ କରିପାରିବେ।",
+    id: "ୟୁନିଭର୍ସାଲ୍ ଟ୍ରାଭେଲ୍ ଆଇଡି ଖୋଲୁଛି। ଆଧାର କିମ୍ବା ସ୍ମାର୍ଟଫୋନ୍ ଆବଶ୍ୟକ ନାହିଁ।",
+    pass: "ବସ୍ ପାସ୍ ସୂଚନା ଖୋଲୁଛି। ଯୋଗ୍ୟତା ଯାଞ୍ଚ ପରେ ହିଁ ସୁବିଧା ମିଳିବ।",
+    routes: "ଯାତ୍ରା ଯୋଜନା ଖୋଲୁଛି। ଜିଲ୍ଲା ପ୍ରଶାସକ ପ୍ରକାଶ କରିଥିବା ମାର୍ଗ ହିଁ ଦେଖାଯିବ।",
+    noRoutes: "ଯାତ୍ରା ଯୋଜନା ଖୋଲୁଛି। ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଯାଞ୍ଚ ହୋଇଥିବା ମାର୍ଗ ପ୍ରକାଶ ହୋଇନାହିଁ।",
+    general: "ଯାତ୍ରା ଯୋଜନା, ଟିକେଟ୍, ଟ୍ରାଭେଲ୍ ଆଇଡି କିମ୍ବା ବସ୍ ପାସ୍ ବିଷୟରେ ମୁଁ ସାହାଯ୍ୟ କରିପାରିବି।",
+    offline: "ଭଏସ୍ ଚିହ୍ନଟ ପାଇଁ ଇଣ୍ଟରନେଟ୍ ଆବଶ୍ୟକ। ଯାତ୍ରା ସହାୟତା ପାଇଁ ଏହି ପୃଷ୍ଠାର ବଟନ୍ ବ୍ୟବହାର କରନ୍ତୁ।",
+    unsupported: "ଏହି ବ୍ରାଉଜରରେ ଭଏସ୍ ଇନପୁଟ୍ ଉପଲବ୍ଧ ନାହିଁ। ଏହି ପୃଷ୍ଠାର ବଟନ୍ ବ୍ୟବହାର କରନ୍ତୁ।"
+  }
+};
+
+function voiceResponse(key) {
+  const language = VOICE_RESPONSES[activeLanguage] ? activeLanguage : "en";
+  return VOICE_RESPONSES[language][key];
+}
+
 function responseForVoice(text) {
   const lowered = text.toLocaleLowerCase();
-  if (lowered.includes("ticket") || lowered.includes("టికెట్")) {
+  if (lowered.includes("ticket") || lowered.includes("టికెట్") || lowered.includes("टिकट") || lowered.includes("ଟିକେଟ")) {
     setPage("tickets");
-    return "Opening your tickets. A conductor can also assist with guest ticketing.";
+    return voiceResponse("tickets");
   }
-  if (lowered.includes("id") || lowered.includes("travel id") || lowered.includes("గుర్తింపు")) {
+  if (lowered.includes("travel id") || lowered.includes("universal") || lowered.includes("గుర్తింపు") || lowered.includes("पहचान") || lowered.includes("ପରିଚୟ")) {
     setPage("utid");
-    return "Opening Universal Travel ID. Aadhaar and smartphone ownership are not required.";
+    return voiceResponse("id");
   }
-  if (lowered.includes("pass") || lowered.includes("పాస్")) {
+  if (lowered.includes("pass") || lowered.includes("పాస్") || lowered.includes("पास") || lowered.includes("ପାସ")) {
     setPage("passes");
-    return "Opening bus pass guidance. Benefits are applied only after eligibility is verified.";
+    return voiceResponse("pass");
   }
-  if (lowered.includes("route") || lowered.includes("journey") || lowered.includes("మార్గ") || lowered.includes("ప్రయాణ")) {
+  if (lowered.includes("route") || lowered.includes("journey") || lowered.includes("మార్గ") || lowered.includes("ప్రయాణ") || lowered.includes("यात्रा") || lowered.includes("मार्ग") || lowered.includes("ଯାତ୍ରା") || lowered.includes("ମାର୍ଗ")) {
     setPage("journey");
-    return routes.length
-      ? "Opening journey planner. Only administrator-published verified routes are shown."
-      : "Opening journey planner. No verified routes have been published yet.";
+    return routes.length ? voiceResponse("routes") : voiceResponse("noRoutes");
   }
-  return "I can help you plan a journey, find your tickets, learn about a travel ID, or get bus pass guidance.";
+  return voiceResponse("general");
+}
+
+function findSpeechVoice(locale) {
+  const voices = window.speechSynthesis.getVoices();
+  const exact = voices.find((voice) => voice.lang.toLowerCase() === locale.toLowerCase());
+  if (exact) return exact;
+  const language = locale.split("-")[0].toLowerCase();
+  return voices.find((voice) => voice.lang.split("-")[0].toLowerCase() === language);
 }
 
 function say(text) {
   $("#voice-caption").textContent = text;
-  if (!("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = activeLanguage === "en" ? "en-IN" : `${activeLanguage}-IN`;
-  window.speechSynthesis.speak(utterance);
+  if (!("speechSynthesis" in window)) {
+    $("#voice-status").textContent = "Audio speech is not supported here. Read the captions.";
+    return;
+  }
+  const locale = VOICE_LOCALES[activeLanguage];
+  if (!locale) {
+    $("#voice-status").textContent = "Voice replies are available in English, Telugu, Hindi, and Odia.";
+    return;
+  }
+  const synth = window.speechSynthesis;
+  synth.cancel();
+  const speak = () => {
+    const voice = findSpeechVoice(locale);
+    if (!voice) {
+      const languageName = activeLanguage === "te" ? "Telugu" : activeLanguage === "hi" ? "Hindi" : activeLanguage === "or" ? "Odia" : "English";
+      $("#voice-status").textContent = "No " + languageName + " speech voice is installed. Read the translated caption or install that language's speech voice on this device.";
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = locale;
+    utterance.voice = voice;
+    synth.speak(utterance);
+    $("#voice-status").textContent = "Speaking in " + voice.name;
+  };
+  if (synth.getVoices().length) {
+    speak();
+  } else {
+    let finished = false;
+    const onVoicesChanged = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      speak();
+    };
+    const timer = setTimeout(() => {
+      if (finished) return;
+      finished = true;
+      speak();
+    }, 1200);
+    synth.addEventListener("voiceschanged", onVoicesChanged, { once: true });
+  }
 }
 
 function startVoice() {
   if (!navigator.onLine) {
     $("#voice-status").textContent = "Offline guidance";
-    say("Voice recognition needs an online browser service. You can use the prompts on this page to open journey planning, tickets, travel ID, or bus pass guidance.");
+    say(voiceResponse("offline"));
     toast("Offline voice fallback is active. Use the on-screen prompts for guidance.");
     return;
   }
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
     $("#voice-status").textContent = "Voice input not available";
-    say("Voice input is not supported in this browser. Try one of the on-screen prompts.");
+    say(voiceResponse("unsupported"));
     toast("This browser does not support speech recognition.", true);
     return;
   }
   if (recognition) recognition.abort();
   recognition = new SpeechRecognition();
-  recognition.lang = activeLanguage === "en" ? "en-IN" : `${activeLanguage}-IN`;
+  recognition.lang = VOICE_LOCALES[activeLanguage] || "en-IN";
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
   recognition.onstart = () => {
@@ -994,7 +1098,28 @@ function wireApp() {
   });
   window.addEventListener("online", updateConnectionStatus);
   window.addEventListener("offline", updateConnectionStatus);
-  $("#profile-button").addEventListener("click", () => setPage("utid"));
+    $("#profile-button").addEventListener("click", () => setPage("login"));
+  $$(".login-role").forEach((button) => button.addEventListener("click", () => {
+    $$(".login-role").forEach((roleButton) => {
+      const selected = roleButton === button;
+      roleButton.classList.toggle("active", selected);
+      roleButton.setAttribute("aria-pressed", selected ? "true" : "false");
+    });
+  }));
+  $("#login-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const name = $("#login-name").value.trim();
+    const role = $(".login-role.active").dataset.role;
+    if (role === "passenger") {
+      $("#passenger-name").value = name;
+      $("#passenger-language").value = $("#login-language").value;
+      setPassengerProfile(event);
+      setPage("utid");
+      return;
+    }
+    setMode(role);
+    toast("Demo portal opened. This prototype does not provide secure sign-in.");
+  });
   $("#theme-toggle").addEventListener("click", () => {
     const dark = document.body.classList.toggle("dark-mode");
     $("#theme-toggle").setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
@@ -1023,28 +1148,38 @@ function registerServiceWorker() {
 }
 
 async function init() {
+  captureTranslationSources();
   initMandalOptions();
   buildLanguageMenu();
   const passengerLanguage = $("#passenger-language");
   passengerLanguage.replaceChildren(...LANGUAGE_OPTIONS.map(([code, nativeName, englishName]) => {
     const option = document.createElement("option");
-    option.value = nativeName;
+    option.value = code;
     option.textContent = `${nativeName} — ${englishName}`;
     return option;
   }));
+  restorePassengerProfile();
+  const activeProfile = passengerProfiles.find((profile) => profile.id === activeProfileId);
   let savedLanguage = "en";
   try {
-    savedLanguage = localStorage.getItem("asr-utid-language") || "en";
+    savedLanguage = localStorage.getItem("asr-utid-language");
   } catch (error) {
-    savedLanguage = "en";
+    savedLanguage = null;
+  }
+  if (activeProfile) {
+    savedLanguage = getProfileLanguageCode(activeProfile);
+  } else if (!savedLanguage) {
+    const browserCode = (navigator.language || "en").toLowerCase().split("-")[0];
+    savedLanguage = LANGUAGE_OPTIONS.some(([code]) => code === browserCode) ? browserCode : "en";
   }
   setLanguage(savedLanguage);
   loadRoutes();
   renderAdminRoutes();
   refreshConductorOptions();
-  restorePassengerProfile();
   updateConnectionStatus();
   wireApp();
+  observePortalTranslations();
+  translatePortal();
   registerServiceWorker();
   renderRouteResults([]);
   await loadTickets();

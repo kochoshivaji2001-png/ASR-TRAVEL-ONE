@@ -4,22 +4,19 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#10233f">
-    <meta name="description" content="ASR UTID — connected public transport for Alluri Sitharama Raju District.">
-    <title>ASR UTID — Your District. Your Transport.</title>
+    <meta name="description" content="ASR YATRA ONE — connected public transport for Alluri Sitharama Raju District.">
+    <title>ASR YATRA ONE — Travel Made Simple</title>
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="styling.css">
   </head>
   <body>
     <div class="app-shell">
       <aside class="sidebar" id="sidebar">
-        <a class="brand" href="#" aria-label="ASR UTID home" data-page="overview">
+        <a class="brand" href="#" aria-label="ASR YATRA ONE home" data-page="overview">
           <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 48 48" fill="none">
-              <path d="M7 31.5h34M11 31.5l4-9h18l5 9M18 22.5v-6h13v6M20 31.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm13 0a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M24 7v7m-5-3 5 3 5-3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+            <img src="./brand-mark.svg" alt="" width="31" height="31">
           </span>
-          <span class="brand-copy"><strong>ASR <span>UTID</span></strong><small>ONE CONNECTED JOURNEY</small></span>
+          <span class="brand-copy"><strong>ASR <span>YATRA ONE</span></strong><small>TRAVEL MADE SIMPLE</small></span>
         </a>
 
         <div class="sidebar-label">WORKSPACE</div>
@@ -60,16 +57,48 @@
               <div class="language-options" id="language-options" role="listbox" aria-label="Choose language"></div>
             </div>
             <button class="theme-button" id="theme-toggle" aria-label="Switch to dark mode" title="Switch theme">◐</button>
-            <button class="profile-button" id="profile-button" aria-label="Passenger profile"><span class="profile-avatar">P</span><span class="profile-name">Passenger</span><span class="profile-chevron">⌄</span></button>
+            <button class="profile-button" id="profile-button" aria-label="Sign in or open your profile"><span class="profile-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20c.5-3.5 2.8-5.5 6.5-5.5s6 2 6.5 5.5"/></svg></span><span class="profile-name">Sign in</span><span class="profile-chevron">⌄</span></button>
           </div>
         </header>
 
         <div class="page-content">
+          <section class="page-view" id="page-login">
+            <div class="login-layout">
+              <div class="login-welcome">
+                <p class="eyebrow"><span class="eyebrow-line"></span>WELCOME TO ASR YATRA ONE</p>
+                <h1>Travel made <span>simple.</span></h1>
+                <p class="login-lead">Choose how you want to continue. Get help planning a trip or managing local travel.</p>
+                <div class="login-benefits">
+                  <div><span>01</span><p><strong>Plan a journey</strong><small>Search for published district routes.</small></p></div>
+                  <div><span>02</span><p><strong>Keep tickets together</strong><small>View tickets saved on this device.</small></p></div>
+                  <div><span>03</span><p><strong>Get travel help</strong><small>Use simple guidance in your language.</small></p></div>
+                </div>
+                <div class="login-district"><span>⌖</span><span><small>LOCAL TRAVEL FOR</small><strong>Alluri Sitharama Raju District</strong></span></div>
+              </div>
+              <article class="info-panel login-card">
+                <p class="eyebrow muted-eyebrow">DEMO ACCESS</p>
+                <h2>Welcome</h2>
+                <p class="login-card-copy">Choose your role and enter your name to continue.</p>
+                <div class="login-roles" role="group" aria-label="Choose demo role">
+                  <button type="button" class="login-role active" data-role="passenger" aria-pressed="true">Passenger</button>
+                  <button type="button" class="login-role" data-role="conductor" aria-pressed="false">Conductor</button>
+                  <button type="button" class="login-role" data-role="admin" aria-pressed="false">Admin</button>
+                </div>
+                <form id="login-form">
+                  <label class="field-group"><span class="field-label">YOUR NAME</span><input id="login-name" name="name" maxlength="60" autocomplete="name" placeholder="Enter your name" required></label>
+                  <label class="field-group"><span class="field-label">PREFERRED LANGUAGE</span><select id="login-language"><option value="en">English</option><option value="te">తెలుగు · Telugu</option><option value="hi">हिन्दी · Hindi</option><option value="or">ଓଡ଼ିଆ · Odia</option></select></label>
+                  <button class="button button-primary full-button" type="submit">Continue <span>→</span></button>
+                </form>
+                <p class="login-privacy">Demo only: passenger profiles stay in this browser. This prototype does not check passwords or connect to a secure account service.</p>
+                <button class="login-help-link" type="button" data-page="help">Need help? Continue without signing in →</button>
+              </article>
+            </div>
+          </section>
           <section class="page-view active" id="page-overview">
             <div class="welcome-row">
               <div>
-                <p class="eyebrow"><span class="eyebrow-line"></span>YOUR DISTRICT. YOUR TRANSPORT.</p>
-                <h1>One ID. <span>Many journeys.</span></h1>
+                
+                <h1>Your ID. <span>Your Journey</span></h1>
                 <p class="welcome-copy">A simpler way to move around Alluri Sitharama Raju District.</p>
               </div>
               <div class="headquarters-chip"><span class="hq-pin">⌖</span><span><small>DISTRICT HEADQUARTERS</small><strong>Paderu</strong></span></div>
@@ -78,8 +107,8 @@
             <div class="hero-card">
               <div class="hero-content">
                 <div class="hero-badge"><span class="badge-pulse"></span>CONNECTED IN ASR</div>
-                <h2>Every journey<br>starts <em>together.</em></h2>
-                <p>Find a verified route, book a ticket, and travel with your ASR Universal Travel ID.</p>
+                <h2>Travel around<br><em>your district.</em></h2>
+                <p>Choose your destination, find a verified bus route, and see how to get a ticket.</p>
                 <button class="button button-white" data-page="journey">Plan your journey <span>→</span></button>
               </div>
               <div class="hero-art" aria-hidden="true">
@@ -95,14 +124,14 @@
             </div>
 
             <div class="section-heading">
-              <div><p class="eyebrow muted-eyebrow">MADE FOR LOCAL TRAVEL</p><h2>Everything for your journey</h2></div>
+              <div><p class="eyebrow muted-eyebrow">MADE FOR LOCAL TRAVEL</p><h2>What would you like to do?</h2></div>
               <button class="text-button" data-page="journey">Explore services <span>→</span></button>
             </div>
             <div class="service-grid">
               <button class="service-card" data-page="journey"><span class="service-icon blue-icon">⌁</span><span class="service-copy"><strong>Plan a journey</strong><small>Find available verified routes</small></span><span class="service-arrow">↗</span></button>
               <button class="service-card" data-page="tickets"><span class="service-icon cyan-icon">▤</span><span class="service-copy"><strong>Digital tickets</strong><small>Keep your tickets in one place</small></span><span class="service-arrow">↗</span></button>
               <button class="service-card" data-page="utid"><span class="service-icon violet-icon">▣</span><span class="service-copy"><strong>Universal Travel ID</strong><small>One identity for district travel</small></span><span class="service-arrow">↗</span></button>
-              <button class="service-card" data-page="voice"><span class="service-icon green-icon">◖</span><span class="service-copy"><strong>Voice assistance</strong><small>Help in Telugu or English</small></span><span class="service-arrow">↗</span></button>
+              <button class="service-card" data-page="voice"><span class="service-icon green-icon">◖</span><span class="service-copy"><strong>Voice assistance</strong><small>Help in Telugu, Hindi, English or Odia</small></span><span class="service-arrow">↗</span></button>
             </div>
 
             <div class="lower-grid">
@@ -118,7 +147,6 @@
                 <button class="text-button admin-shortcut" data-mode="admin">Manage district data <span>→</span></button>
               </article>
             </div>
-            <footer class="footer-note"><span>ASR UTID</span> · Your District. Your Transport. One Connected Journey.<span class="footer-right">Designed for everyone in ASR District</span></footer>
           </section>
 
           <section class="page-view" id="page-journey">
@@ -204,6 +232,7 @@
         <button class="button button-primary full-button" id="modal-done">Done</button>
       </div>
     </div>
+    <script src="i18n.js"></script>
     <script src="script.js"></script>
   </body>
 </html>
